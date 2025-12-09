@@ -23,7 +23,7 @@ interface Props {
 
 export default function AgencyTable({ agencies, pagination, page, perPage, setPage, setPerPage, onEdit, onDelete, onApprove }: Props) {
   
-  if (!pagination) return null;
+  if (!pagination) return <div>Enter the pagination</div>;
   const handlePerPageChange = (e: React.ChangeEvent<HTMLSelectElement>) => {
     const newPerPage = Number(e.target.value);
     setPerPage(newPerPage);
