@@ -10,7 +10,7 @@ export function useUpdateMeasure(){
          mutationFn: ({id, dto}: {id: number; dto: UpdateMeasureDTO}) =>
             updateMeasure(id, dto),
         onSuccess: () => {
-            qc.invalidateQueries({ queryKey: ["so"]})
+            qc.invalidateQueries({ queryKey: ["measures"]})
         },
         onError: (err: any) => {
             const message = err?.response?.data?.message ?? err?.message ?? "Error updating";
