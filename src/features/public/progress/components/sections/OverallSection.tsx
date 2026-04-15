@@ -3,6 +3,7 @@ import { HorizontalBarChart } from "../charts/HorizontalBarChart";
 import SimpleBarChart from "../charts/SimpleBarChart";
 import { StackBarChart } from "../charts/StackBarChart";
 import countriesSvg from "@/assets/countries.svg";
+import ZoomableImage from "../ZoomableImage";
 
 interface OverallSectionProps {
     countryId?: number;
@@ -64,10 +65,10 @@ export default function OverallSection({ countryId }: OverallSectionProps){
             </div>
 
             <div className="w-full mt-10 px-4 sm:px-6 lg:px-8 flex justify-center">
-                <img
+                <ZoomableImage
                     src={countriesSvg}
                     alt="Overall Strategy"
-                    className="w-full h-auto max-w-6xl object-contain"
+                    imageClassName="w-full h-auto object-contain"
                 />
             </div>
 

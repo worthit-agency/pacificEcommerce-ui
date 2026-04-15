@@ -3,6 +3,7 @@ import { mapKpasResourcePercent } from "../../mappers/kpa.data.mapper";
 import HorizontalMultiBarChart from "../charts/HorizontalMultiBarChart";
 import { StackBarChart } from "../charts/StackBarChart";
 import countriesSvg from "@/assets/countries.svg";  
+import ZoomableImage from "../ZoomableImage";
 
 const formatMillions = (value: number) => {
   return `$${(value / 1_000_000).toFixed(2)} million dollars`;
@@ -77,11 +78,11 @@ export default function KpaSection({ countryId }: KpaSectionProps){
       </div>
 
       <div className="w-full mt-10 px-4 sm:px-6 lg:px-8 flex justify-center">
-        <img
-          src={countriesSvg}
-          alt="Overall Strategy"
-          className="w-full h-auto max-w-6xl object-contain"
-        />
+          <ZoomableImage
+            src={countriesSvg}
+            alt="Overall Strategy"
+            imageClassName="w-full h-auto object-contain"
+          />
       </div>
     </div>
   );
