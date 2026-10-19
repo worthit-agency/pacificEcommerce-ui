@@ -31,7 +31,7 @@ export default function PublicNavbar() {
           </NavLink>
         </div>
 
-        <button className=" min-[1290px]:hidden" ref={buttonRef} onClick={() => setMobileOpen(!mobileOpen)}>
+        <button aria-label="Open menu" className=" min-[1290px]:hidden" ref={buttonRef} onClick={() => setMobileOpen(!mobileOpen)}>
           <Menu className="w-6 h-6 cursor-pointer"/>
         </button>
       </div>
