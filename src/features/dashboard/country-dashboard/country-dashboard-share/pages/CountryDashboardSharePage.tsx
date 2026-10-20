@@ -20,7 +20,6 @@ import {
   useMyCountryDashboardShares,
 } from "../api/countryDashboardShare.queries";
 import { useProjectManagerRows } from "@/features/country-user-roles/hooks/useProjectManagerRows";
-import { useReviewJoinRequest } from "@/features/country-join-requests/hooks/useReviewJoinRequest";
 
 export default function CountryDashboardSharePage() {
   const user = useAuthStore((state) => state.user);
@@ -37,7 +36,6 @@ export default function CountryDashboardSharePage() {
 
   const createShareMutation = useCreateCountryDashboardShare();
   const deleteShareMutation = useDeleteCountryDashboardShare();
-  const reviewMutation = useReviewJoinRequest();
 
   const approvedByAdminUserId = useMemo(() => {
     const map = new Map<number, number>();
@@ -99,7 +97,7 @@ export default function CountryDashboardSharePage() {
       <div>
         <h1 className="page-title">Manage Users</h1>
         <p className="mt-2 text-gray-500">
-          Approve or revoke administrator and project manager access to your country.
+          Approve or revoke administrator access to your country and review the project managers assigned to it.
         </p>
       </div>
 
@@ -189,14 +187,10 @@ export default function CountryDashboardSharePage() {
               <tr>
                 <DataTableHead className="min-w-[220px]">Name</DataTableHead>
                 <DataTableHead className="min-w-[200px]">Status</DataTableHead>
-                <DataTableHead className="min-w-[180px]">Actions</DataTableHead>
               </tr>
             </DataTableHeader>
             <DataTableBody>
               {pmRows.map((row) => {
-                const request = row.request;
-                const isApproved = request?.status === 'approved';
-
                 return (
                   <DataTableRow key={row.countryUserRole.id}>
                     <DataTableCell className="font-medium text-gray-900">
@@ -208,32 +202,6 @@ export default function CountryDashboardSharePage() {
                         <UserStatusBadge state={row.userState} />
                       ) : (
                         <span className="text-gray-500">—</span>
-                      )}
-                    </DataTableCell>
-                    <DataTableCell>
-                      {!request ? null : isApproved ? (
-                        <Button
-                          type="button"
-                          variant="destructive"
-                          size="sm"
-                          disabled={reviewMutation.isPending}
-                          onClick={() => {
-                            reviewMutation.mutate({ id: request.id, action: 'revoke' });
-                          }}
-                        >
-                          Unapprove
-                        </Button>
-                      ) : (
-                        <Button
-                          type="button"
-                          size="sm"
-                          disabled={reviewMutation.isPending}
-                          onClick={() => {
-                            reviewMutation.mutate({ id: request.id, action: 'approve' });
-                          }}
-                        >
-                          Approve
-                        </Button>
                       )}
                     </DataTableCell>
                   </DataTableRow>
