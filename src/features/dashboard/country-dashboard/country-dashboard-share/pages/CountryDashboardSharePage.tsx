@@ -204,7 +204,10 @@ export default function CountryDashboardSharePage() {
 
                 return (
                   <DataTableRow key={row.userRoleId}>
-                    <DataTableCell className="font-medium text-gray-900">{row.name}</DataTableCell>
+                    <DataTableCell className="font-medium text-gray-900">
+                      <div>{row.user?.name ?? 'Unknown'}</div>
+                      {row.user?.email && <div className="text-xs font-normal text-gray-500">{row.user.email}</div>}
+                    </DataTableCell>
                     <DataTableCell>
                       {request ? (
                         <span className={statusColors[request.status]}>
