@@ -1,0 +1,38 @@
+import { useMemo } from "react";
+import { useCountryJoinRequests } from "@/features/country-join-requests/hooks/useCountryJoinRequests";
+import type { JoinRequest } from "@/features/country-join-requests/types";
+import { useCountryProjectManagers } from "./useCountryProjectManagers";
+
+export interface ProjectManagerRow {
+  userRoleId: number;
+  name: string;
+  // Join request that approves/revokes this project manager; undefined when none exists.
+  request?: Pick<JoinRequest, "id" | "status">;
+}
+
+// Project managers of the country come from the country_user_roles endpoint;
+// join requests only supply their status and the id used to approve/revoke.
+export function useProjectManagerRows(countryId: number | undefined) {
+  const { data: projectManagers, isLoading: isLoadingManagers } = useCountryProjectManagers(countryId);
+  const { data: joinRequestsData, isLoading: isLoadingRequests } = useCountryJoinRequests();
+
+  const rows = useMemo<ProjectManagerRow[]>(() => {
+    if (!countryId) return [];
+
+    const requestByUserRoleId = new Map<number, JoinRequest>();
+    (joinRequestsData?.data?.requests ?? [])
+      .filter((r) => r.country_id === countryId)
+      .forEach((r) => requestByUserRoleId.set(r.requester_user_role_id, r));
+
+    return (projectManagers ?? []).map((pm) => {
+      const request = requestByUserRoleId.get(pm.id);
+      return {
+        userRoleId: pm.id,
+        name: pm.user?.name ?? "Unknown",
+        request: request ? { id: request.id, status: request.status } : undefined,
+      };
+    });
+  }, [projectManagers, joinRequestsData, countryId]);
+
+  return { rows, isLoading: isLoadingManagers || isLoadingRequests };
+}

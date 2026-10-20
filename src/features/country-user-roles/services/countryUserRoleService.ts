@@ -1,5 +1,5 @@
 import { apiClient, type ApiResponse } from "@/shared/lib/axios";
-import type { CountryProjectManager } from "../types/countryDashboardShare.types";
+import type { CountryProjectManager } from "../types";
 
 export const countryUserRoleService = {
   getProjectManagers: async (countryId: number): Promise<CountryProjectManager[]> => {

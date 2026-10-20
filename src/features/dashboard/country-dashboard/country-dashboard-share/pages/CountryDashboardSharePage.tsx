@@ -14,14 +14,12 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import {
   useCountryDashboardShareAdminCandidates,
-  useCountryProjectManagers,
   useCreateCountryDashboardShare,
   useDeleteCountryDashboardShare,
   useMyCountryDashboardShares,
 } from "../api/countryDashboardShare.queries";
-import { useCountryJoinRequests } from "@/features/country-join-requests/hooks/useCountryJoinRequests";
+import { useProjectManagerRows } from "@/features/country-user-roles/hooks/useProjectManagerRows";
 import { useReviewJoinRequest } from "@/features/country-join-requests/hooks/useReviewJoinRequest";
-import { buildProjectManagerRows } from "../utils/projectManagerRows";
 
 export default function CountryDashboardSharePage() {
   const user = useAuthStore((state) => state.user);
@@ -34,8 +32,7 @@ export default function CountryDashboardSharePage() {
     error: adminsError,
   } = useCountryDashboardShareAdminCandidates(1, 100);
   const { data: mySharesData, isLoading: isLoadingShares } = useMyCountryDashboardShares(1, 200);
-  const { data: projectManagers, isLoading: isLoadingPMs } = useCountryProjectManagers(countryId);
-  const { data: joinRequestsData, isLoading: isLoadingRequests } = useCountryJoinRequests();
+  const { rows: pmRows, isLoading: isLoadingPMs } = useProjectManagerRows(countryId);
 
   const createShareMutation = useCreateCountryDashboardShare();
   const deleteShareMutation = useDeleteCountryDashboardShare();
@@ -51,12 +48,6 @@ export default function CountryDashboardSharePage() {
     });
     return map;
   }, [mySharesData]);
-
-  // Project managers come from the country endpoint; join requests only supply status and review actions
-  const pmRows = useMemo(() => {
-    if (!countryId) return [];
-    return buildProjectManagerRows(projectManagers ?? [], joinRequestsData?.data?.requests ?? [], countryId);
-  }, [projectManagers, joinRequestsData, countryId]);
 
   if (!isCountryManager) {
     return <Navigate to="/app" replace />;
@@ -74,7 +65,7 @@ export default function CountryDashboardSharePage() {
     );
   }
 
-  if (isLoadingAdmins || isLoadingShares || isLoadingPMs || isLoadingRequests) {
+  if (isLoadingAdmins || isLoadingShares || isLoadingPMs) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center space-y-4">

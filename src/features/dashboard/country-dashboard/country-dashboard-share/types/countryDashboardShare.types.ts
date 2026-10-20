@@ -42,14 +42,6 @@ export interface CountryDashboardShareListResponse {
   last_page: number;
 }
 
-// GET /country_user_roles/country/{countryId}/project-managers
-export interface CountryProjectManager {
-  id: number;
-  user?: CountryDashboardShareUser;
-  role?: CountryDashboardShareRole;
-  country?: CountryDashboardShareCountry;
-}
-
 export interface CreateCountryDashboardShareInput {
   country_id: number;
   shared_user_role_id: number;

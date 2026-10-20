@@ -1,7 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { countryDashboardShareService } from "./countryDashboardShare.service";
-import { countryUserRoleService } from "./countryUserRole.service";
 import type { CreateCountryDashboardShareInput } from "../types/countryDashboardShare.types";
 
 export const countryDashboardShareKeys = {
@@ -32,16 +31,6 @@ export function useVisibleCountryDashboardSharesForAdmin(page: number = 1, perPa
     queryKey: [...countryDashboardShareKeys.visibleForAdmin(), page, perPage],
     queryFn: () => countryDashboardShareService.getVisibleForAdmin(page, perPage),
     staleTime: 30 * 1000,
-  });
-}
-
-export function useCountryProjectManagers(countryId: number | undefined) {
-  return useQuery({
-    queryKey: [...countryDashboardShareKeys.all, "project-managers", countryId],
-    queryFn: () => countryUserRoleService.getProjectManagers(countryId as number),
-    enabled: !!countryId,
-    staleTime: 0,
-    refetchOnMount: "always",
   });
 }
 
