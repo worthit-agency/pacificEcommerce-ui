@@ -1,12 +1,11 @@
 import { useMemo } from "react";
 import { useCountryJoinRequests } from "@/features/country-join-requests/hooks/useCountryJoinRequests";
 import type { JoinRequest } from "@/features/country-join-requests/types";
-import type { CountryUserRoleUser } from "../types";
+import type { CountryProjectManager } from "../types";
 import { useCountryProjectManagers } from "./useCountryProjectManagers";
 
 export interface ProjectManagerRow {
-  userRoleId: number;
-  user?: CountryUserRoleUser;
+  userRole: CountryProjectManager;
   // Join request that approves/revokes this project manager; undefined when none exists.
   request?: Pick<JoinRequest, "id" | "status">;
 }
@@ -28,8 +27,7 @@ export function useProjectManagerRows(countryId: number | undefined) {
     return (projectManagers ?? []).map((pm) => {
       const request = requestByUserRoleId.get(pm.id);
       return {
-        userRoleId: pm.id,
-        user: pm.user,
+        userRole: pm,
         request: request ? { id: request.id, status: request.status } : undefined,
       };
     });
