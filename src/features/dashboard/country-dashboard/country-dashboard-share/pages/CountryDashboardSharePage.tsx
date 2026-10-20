@@ -203,10 +203,10 @@ export default function CountryDashboardSharePage() {
                 };
 
                 return (
-                  <DataTableRow key={row.userRole.id}>
+                  <DataTableRow key={row.countryUserRole.id}>
                     <DataTableCell className="font-medium text-gray-900">
-                      <div>{row.userRole.user?.name ?? 'Unknown'}</div>
-                      {row.userRole.user?.email && <div className="text-xs font-normal text-gray-500">{row.userRole.user.email}</div>}
+                      <div>{row.user?.name ?? 'Unknown'}</div>
+                      {row.user?.email && <div className="text-xs font-normal text-gray-500">{row.user.email}</div>}
                     </DataTableCell>
                     <DataTableCell>
                       {request ? (
