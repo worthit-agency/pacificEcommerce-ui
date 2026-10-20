@@ -10,6 +10,8 @@ import { CalendarIcon } from "lucide-react"
 type Calendar28Props = {
   value: Date | null
   onChange: (date: Date | null) => void
+  // Last month offered by the year/month dropdowns (library default: current year)
+  endMonth?: Date
 }
 
 function formatDate(date: Date | null) {
@@ -19,7 +21,7 @@ function formatDate(date: Date | null) {
     : ""
 }
 
-export function Calendar28({ value, onChange }: Calendar28Props) {
+export function Calendar28({ value, onChange, endMonth }: Calendar28Props) {
   const [open, setOpen] = React.useState(false)
 
   return (
@@ -35,7 +37,7 @@ export function Calendar28({ value, onChange }: Calendar28Props) {
             </Button>
           </PopoverTrigger>
           <PopoverContent className="w-auto overflow-hidden p-0" align="end" alignOffset={-8} sideOffset={10}>
-            <Calendar mode="single" selected={value ?? undefined} captionLayout="dropdown" onSelect={(date) => { onChange(date ?? null); setOpen(false)}} />
+            <Calendar mode="single" selected={value ?? undefined} captionLayout="dropdown" endMonth={endMonth} onSelect={(date) => { onChange(date ?? null); setOpen(false)}} />
           </PopoverContent>
         </Popover>
       </div>

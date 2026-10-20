@@ -13,6 +13,9 @@ import type { Measure } from "@/features/measures/types/measureTypes";
 import { fetchMeasuresForSelect } from "@/features/measures/services/measure.api";
 import { Controller, useWatch } from "react-hook-form";
 import { Calendar28 } from "./DatePicker";
+
+// The end date picker offers years up to 2050
+const END_DATE_MAX_MONTH = new Date(2050, 11);
 import { Button } from "@/components/ui/button";
 import { IndicatorSection } from "./IndicatorSection";
 import type { Beneficiary } from "../types/project.types";
@@ -269,7 +272,7 @@ export default function ProjectFormView({ mode, programName, form, onSubmit, onI
                     </div>
                     <div className="flex flex-col space-y-2">
                         <Label className="text-gray-700">END DATE</Label>
-                        <Controller control={form.form.control} name="end_date" render={({ field }) => ( <Calendar28 value={field.value ?? null} onChange={field.onChange} />)} />
+                        <Controller control={form.form.control} name="end_date" render={({ field }) => ( <Calendar28 value={field.value ?? null} onChange={field.onChange} endMonth={END_DATE_MAX_MONTH} />)} />
                         {form.form.formState.errors.end_date && (
                             <p className="text-sm text-red-600">{typeof form.form.formState.errors.end_date.message === 'string' ? form.form.formState.errors.end_date.message : 'Invalid input'}</p>
                         )}
