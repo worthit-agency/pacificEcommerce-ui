@@ -14,12 +14,14 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import {
   useCountryDashboardShareAdminCandidates,
+  useCountryProjectManagers,
   useCreateCountryDashboardShare,
   useDeleteCountryDashboardShare,
   useMyCountryDashboardShares,
 } from "../api/countryDashboardShare.queries";
 import { useCountryJoinRequests } from "@/features/country-join-requests/hooks/useCountryJoinRequests";
 import { useReviewJoinRequest } from "@/features/country-join-requests/hooks/useReviewJoinRequest";
+import { buildProjectManagerRows } from "../utils/projectManagerRows";
 
 export default function CountryDashboardSharePage() {
   const user = useAuthStore((state) => state.user);
@@ -32,7 +34,8 @@ export default function CountryDashboardSharePage() {
     error: adminsError,
   } = useCountryDashboardShareAdminCandidates(1, 100);
   const { data: mySharesData, isLoading: isLoadingShares } = useMyCountryDashboardShares(1, 200);
-  const { data: joinRequestsData, isLoading: isLoadingPMs } = useCountryJoinRequests();
+  const { data: projectManagers, isLoading: isLoadingPMs } = useCountryProjectManagers(countryId);
+  const { data: joinRequestsData, isLoading: isLoadingRequests } = useCountryJoinRequests();
 
   const createShareMutation = useCreateCountryDashboardShare();
   const deleteShareMutation = useDeleteCountryDashboardShare();
@@ -49,12 +52,11 @@ export default function CountryDashboardSharePage() {
     return map;
   }, [mySharesData]);
 
-  // Filter PM requests for this country
-  const pmRequests = useMemo(() => {
-    return (joinRequestsData?.data?.requests ?? []).filter(
-      (r) => r.country_id === countryId && r.requester_user_role?.role?.name === 'project-manager'
-    );
-  }, [joinRequestsData, countryId]);
+  // Project managers come from the country endpoint; join requests only supply status and review actions
+  const pmRows = useMemo(() => {
+    if (!countryId) return [];
+    return buildProjectManagerRows(projectManagers ?? [], joinRequestsData?.data?.requests ?? [], countryId);
+  }, [projectManagers, joinRequestsData, countryId]);
 
   if (!isCountryManager) {
     return <Navigate to="/app" replace />;
@@ -72,7 +74,7 @@ export default function CountryDashboardSharePage() {
     );
   }
 
-  if (isLoadingAdmins || isLoadingShares || isLoadingPMs) {
+  if (isLoadingAdmins || isLoadingShares || isLoadingPMs || isLoadingRequests) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center space-y-4">
@@ -183,11 +185,11 @@ export default function CountryDashboardSharePage() {
       {/* Project Managers Section */}
       <div className="space-y-3">
         <h2 className="text-lg font-semibold">Project Managers</h2>
-        {pmRequests.length === 0 ? (
+        {pmRows.length === 0 ? (
           <EmptyState
             icon={Share2}
-            title="No project manager requests"
-            description="No project managers have requested access to your country."
+            title="No project managers"
+            description="There are no project managers assigned to your country."
           />
         ) : (
           <DataTable>
@@ -199,26 +201,30 @@ export default function CountryDashboardSharePage() {
               </tr>
             </DataTableHeader>
             <DataTableBody>
-              {pmRequests.map((request) => {
-                const isApproved = request.status === 'approved';
+              {pmRows.map((row) => {
+                const request = row.request;
+                const isApproved = request?.status === 'approved';
                 const statusColors: Record<string, string> = {
                   pending: 'text-amber-700 font-medium',
                   approved: 'text-green-700 font-medium',
+                  rejected: 'text-red-700 font-medium',
                   revoked: 'text-gray-700 font-medium',
                 };
 
                 return (
-                  <DataTableRow key={request.id}>
-                    <DataTableCell className="font-medium text-gray-900">
-                      {request.requester_user_role?.user?.name ?? 'Unknown'}
+                  <DataTableRow key={row.userRoleId}>
+                    <DataTableCell className="font-medium text-gray-900">{row.name}</DataTableCell>
+                    <DataTableCell>
+                      {request ? (
+                        <span className={statusColors[request.status]}>
+                          {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
+                        </span>
+                      ) : (
+                        <span className="text-gray-500">No request</span>
+                      )}
                     </DataTableCell>
                     <DataTableCell>
-                      <span className={statusColors[request.status]}>
-                        {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
-                      </span>
-                    </DataTableCell>
-                    <DataTableCell>
-                      {isApproved ? (
+                      {!request ? null : isApproved ? (
                         <Button
                           type="button"
                           variant="destructive"
