@@ -7,6 +7,8 @@ import { useCountryProjectManagers } from "./useCountryProjectManagers";
 export interface ProjectManagerRow {
   countryUserRole: CountryProjectManager;
   user?: CountryUserRoleUser;
+  // Name of the user's state (e.g. active, pending); undefined when the API did not send it.
+  userState?: string;
   // Join request that approves/revokes this project manager; undefined when none exists.
   request?: Pick<JoinRequest, "id" | "status">;
 }
@@ -30,6 +32,7 @@ export function useProjectManagerRows(countryId: number | undefined) {
       return {
         countryUserRole: pm,
         user: pm.user_role?.user,
+        userState: (pm.user_role?.user?.user_state ?? pm.user_role?.user?.userState)?.name,
         request: request ? { id: request.id, status: request.status } : undefined,
       };
     });

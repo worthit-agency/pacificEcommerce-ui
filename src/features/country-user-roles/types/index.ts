@@ -1,7 +1,15 @@
+export interface CountryUserRoleUserState {
+  id: number;
+  name: string;
+}
+
 export interface CountryUserRoleUser {
   id: number;
   name: string;
   email: string;
+  // Backend may send either casing (see users/mappers/user.mapper.ts)
+  user_state?: CountryUserRoleUserState | null;
+  userState?: CountryUserRoleUserState | null;
 }
 
 export interface CountryUserRoleRole {

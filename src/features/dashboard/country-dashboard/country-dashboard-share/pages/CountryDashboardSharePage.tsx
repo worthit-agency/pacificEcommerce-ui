@@ -10,6 +10,7 @@ import {
   DataTableHeader,
   DataTableRow,
 } from "@/shared/components/table";
+import { UserStatusBadge } from "@/features/users/components/UserStatusBadge";
 import { EmptyState } from "@/shared/components/EmptyState";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import {
@@ -195,12 +196,6 @@ export default function CountryDashboardSharePage() {
               {pmRows.map((row) => {
                 const request = row.request;
                 const isApproved = request?.status === 'approved';
-                const statusColors: Record<string, string> = {
-                  pending: 'text-amber-700 font-medium',
-                  approved: 'text-green-700 font-medium',
-                  rejected: 'text-red-700 font-medium',
-                  revoked: 'text-gray-700 font-medium',
-                };
 
                 return (
                   <DataTableRow key={row.countryUserRole.id}>
@@ -209,12 +204,10 @@ export default function CountryDashboardSharePage() {
                       {row.user?.email && <div className="text-xs font-normal text-gray-500">{row.user.email}</div>}
                     </DataTableCell>
                     <DataTableCell>
-                      {request ? (
-                        <span className={statusColors[request.status]}>
-                          {request.status.charAt(0).toUpperCase() + request.status.slice(1)}
-                        </span>
+                      {row.userState ? (
+                        <UserStatusBadge state={row.userState} />
                       ) : (
-                        <span className="text-gray-500">No request</span>
+                        <span className="text-gray-500">—</span>
                       )}
                     </DataTableCell>
                     <DataTableCell>
