@@ -4,7 +4,11 @@ import { useState, useEffect, useRef } from "react";
 import { useQueries } from "@tanstack/react-query";
 import ProgramsWithProjectsTable from "../components/ProgramsWithProjectsTable";
 import { EmptyState } from "@/shared/components/EmptyState";
-import { getProjectPaginatedByProgramId } from "../services/project.api";
+import { useAuthStore } from "@/features/auth/store/authStore";
+import {
+    getProjectPaginatedByProgramIdForCountryManager,
+    getProjectPaginatedByProgramIdForProjectManager,
+} from "../services/project.api";
 
 export default function ListProgramsWithProjects(){
     const [page, setPage] = useState(1);
@@ -34,10 +38,16 @@ export default function ListProgramsWithProjects(){
         };
     }, [searchTerm]);
 
+    const user = useAuthStore((state) => state.user);
+    const isCountryManager = (user?.roles ?? []).some((role) => role.name === "country-manager");
+    const getProjectsPage = isCountryManager
+        ? getProjectPaginatedByProgramIdForCountryManager
+        : getProjectPaginatedByProgramIdForProjectManager;
+
     const projectSearchQueries = useQueries({
         queries: programs.map((program) => ({
-            queryKey: ["projects", program.id, 1, 1, searchTermTrimmed],
-            queryFn: () => getProjectPaginatedByProgramId(1, 1, program.id, searchTermTrimmed),
+            queryKey: ["projects", program.id, 1, 1, searchTermTrimmed, isCountryManager ? "country-manager" : "project-manager"],
+            queryFn: () => getProjectsPage(1, 1, program.id, searchTermTrimmed),
             enabled: searchTermTrimmed.length > 0,
             staleTime: 10 * 1000,
         })),
