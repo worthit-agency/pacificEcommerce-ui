@@ -44,6 +44,8 @@ export interface Project {
     agencies: ProjectAgency[];  
     program_id: number;
     indicators: Indicator[];
+    // Sent by the backend: false when the logged-in user does not own the project. undefined = not sent.
+    can_edit?: boolean;
 }
 
 export interface ProjectDTO {

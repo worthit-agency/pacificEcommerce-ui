@@ -44,6 +44,7 @@ export function mapProject(raw: any): Project{
         agencies: raw.agencies,
         program_id: raw.program_id,
         indicators: raw.indicators,
+        can_edit: raw.can_edit === undefined ? undefined : Boolean(raw.can_edit),
     }
 }
 

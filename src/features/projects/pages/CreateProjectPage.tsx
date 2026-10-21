@@ -4,7 +4,7 @@ import { useProjectForm } from "../hooks/useProjectForm";
 import ProjectFormView from "../components/ProjectFormView";
 import { useCreateProject } from "../hooks/useCreateProject";
 import { useUpdateProject } from "../hooks/useUpdateProject";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { toast } from "sonner";
 import type { FieldErrors } from "node_modules/react-hook-form/dist/types/errors";
 import { useAuthStore } from "@/features/auth/store/authStore";
@@ -57,6 +57,19 @@ export default function CreateProjectPage({mode}: Props) {
                     <span className="text-2xl">⚠️</span>
                     <p className="text-red-600 font-medium">Projects cannot be edited</p>
                     <p className="text-sm text-gray-600">Your country is not active. Contact an administrator to activate it.</p>
+                </div>
+            </div>
+        );
+    }
+
+    if (mode === "edit" && projectQuery.data?.can_edit === false) {
+        return (
+            <div className="flex items-center justify-center min-h-[60vh]">
+                <div className="text-center space-y-4 max-w-md">
+                    <span className="text-2xl">⚠️</span>
+                    <p className="text-red-600 font-medium">Projects cannot be edited</p>
+                    <p className="text-sm text-gray-600">You can only edit your own projects.</p>
+                    <Link to={`/app/projects/view/${projectId}`} className="btn-secondary-table inline-flex items-center gap-1">View project</Link>
                 </div>
             </div>
         );
