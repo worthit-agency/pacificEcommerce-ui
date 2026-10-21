@@ -58,7 +58,7 @@ export async function updateProject(id: number, projectData: ProjectDTO): Promis
 }
 
 export async function getProjectPaginatedByProgramId(page: number, perPage: number, programId: number, search: string){
-    const { data } = await apiClient.get(`/projects/program/${programId}?search=${encodeURIComponent(search)}&page=${page}&per_page=${perPage}`);
+    const { data } = await apiClient.get(`/project_invite_users/program/${programId}?search=${encodeURIComponent(search)}&page=${page}&per_page=${perPage}`);
 
     return {
         projects: mapProjectsTable(data.data.projects),
