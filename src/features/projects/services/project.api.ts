@@ -57,8 +57,8 @@ export async function updateProject(id: number, projectData: ProjectDTO): Promis
     }
 }
 
-export async function getProjectPaginatedByProgramId(page: number, perPage: number, programId: number, search: string){
-    const { data } = await apiClient.get(`/project_invite_users/program/${programId}?search=${encodeURIComponent(search)}&page=${page}&per_page=${perPage}`);
+async function fetchProjectsPage(endpoint: string, page: number, perPage: number, programId: number, search: string){
+    const { data } = await apiClient.get(`${endpoint}/program/${programId}?search=${encodeURIComponent(search)}&page=${page}&per_page=${perPage}`);
 
     return {
         projects: mapProjectsTable(data.data.projects),
@@ -69,6 +69,16 @@ export async function getProjectPaginatedByProgramId(page: number, perPage: numb
             total: data.data.total
         }
     };
+}
+
+// Country manager: every project of the program
+export function getProjectPaginatedByProgramIdForCountryManager(page: number, perPage: number, programId: number, search: string){
+    return fetchProjectsPage("/projects", page, perPage, programId, search);
+}
+
+// Project manager: only the projects the user is linked to in the program
+export function getProjectPaginatedByProgramIdForProjectManager(page: number, perPage: number, programId: number, search: string){
+    return fetchProjectsPage("/project_invite_users", page, perPage, programId, search);
 }
 
 export async function getProjectsByProjectId(projectId: number){
