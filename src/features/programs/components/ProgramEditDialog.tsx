@@ -260,7 +260,7 @@ export function ProgramEditDialog({
               >
                 <Upload className="w-8 h-8 mx-auto text-gray-400 mb-2" />
                 <p className="text-sm text-gray-600">Click to upload banner</p>
-                <p className="text-xs text-gray-400 mt-1">JPG, PNG, GIF, WEBP - Max 2MB</p>
+                <p className="text-xs text-gray-400 mt-1">JPG, JPEG, PNG, GIF, WEBP - Max 2MB</p>
               </div>
             )}
             <input

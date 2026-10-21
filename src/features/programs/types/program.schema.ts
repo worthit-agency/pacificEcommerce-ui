@@ -49,7 +49,7 @@ export const programCreateSchema = z.object({
     .refine((file) => file.size <= MAX_FILE_SIZE, "Image must not exceed 2MB")
     .refine(
       (file) => ACCEPTED_IMAGE_TYPES.includes(file.type),
-      "Only JPG, PNG, GIF or WEBP images are allowed"
+      "Only JPG, JPEG, PNG, GIF or WEBP images are allowed"
     )
     .optional(),
   program_url: z
@@ -79,7 +79,7 @@ export const programUpdateSchema = z.object({
     .refine((file) => file.size <= MAX_FILE_SIZE, "Image must not exceed 2MB")
     .refine(
       (file) => ACCEPTED_IMAGE_TYPES.includes(file.type),
-      "Only JPG, PNG, GIF or WEBP images are allowed"
+      "Only JPG, JPEG, PNG, GIF or WEBP images are allowed"
     )
     .optional(),
   program_url: z
