@@ -181,6 +181,30 @@ export const assignmentService = {
     };
   },
 
+  // GET /program_country_user_roles/country-user-role/{id}: programs assigned to that country user role
+  getByCountryUserRolePath: async (
+    countryUserRoleId: number,
+    page = 1,
+    perPage = 10
+  ) => {
+    // The endpoint is not paginated: it returns every assignment as a plain array
+    const { data } = await apiClient.get<ApiResponse<ProgramAssignment[]>>(
+      `${ASSIGNMENTS_ENDPOINT}/country-user-role/${countryUserRoleId}`
+    );
+    const all = data.data.filter((assignment) => assignment.program);
+    const start = (page - 1) * perPage;
+
+    return {
+      assignments: all.slice(start, start + perPage),
+      pagination: {
+        current_page: page,
+        last_page: Math.max(1, Math.ceil(all.length / perPage)),
+        per_page: perPage,
+        total: all.length,
+      },
+    };
+  },
+
   create: async (payload: CreateAssignmentPayload): Promise<ProgramAssignment> => {
     const { data } = await apiClient.post<ApiResponse<ProgramAssignment>>(
       ASSIGNMENTS_ENDPOINT,

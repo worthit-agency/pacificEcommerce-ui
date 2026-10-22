@@ -1,4 +1,4 @@
-import { useMyPrograms } from "@/features/programs/api/programQueries";
+import { useMyAssignedPrograms, useMyPrograms } from "@/features/programs/api/programQueries";
 import { BookOpenCheck, Loader2, Search } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useQueries } from "@tanstack/react-query";
@@ -18,7 +18,12 @@ export default function ListProgramsWithProjects(){
     const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
     const debounceRef = useRef<number | null>(null);
 
-    const { programs, pagination, isLoading, error } = useMyPrograms(page, perPage);
+    const user = useAuthStore((state) => state.user);
+    // Country manager lists every program of the country; project manager only the programs assigned to them
+    const isCountryManager = (user?.roles ?? []).some((role) => role.name === "country-manager");
+    const countryManagerPrograms = useMyPrograms(page, perPage, isCountryManager);
+    const projectManagerPrograms = useMyAssignedPrograms(page, perPage, !isCountryManager);
+    const { programs, pagination, isLoading, error } = isCountryManager ? countryManagerPrograms : projectManagerPrograms;
     const searchTermTrimmed = debouncedSearchTerm.trim();
 
     useEffect(() => {
@@ -38,8 +43,6 @@ export default function ListProgramsWithProjects(){
         };
     }, [searchTerm]);
 
-    const user = useAuthStore((state) => state.user);
-    const isCountryManager = (user?.roles ?? []).some((role) => role.name === "country-manager");
     const getProjectsPage = isCountryManager
         ? getProjectPaginatedByProgramIdForCountryManager
         : getProjectPaginatedByProgramIdForProjectManager;

@@ -50,11 +50,11 @@ export function useProgramsPaginated(
   });
 }
 
-export function useMyPrograms(page: number, perPage: number) {
+export function useMyPrograms(page: number, perPage: number, enabled = true) {
   const { hasCountryScope, countryUserRoleId } = useAuthStore();
   const contextKey = hasCountryScope ? `country:${countryUserRoleId}` : "admin";
 
-  const query = useProgramsPaginated(page, perPage, true, contextKey);
+  const query = useProgramsPaginated(page, perPage, enabled, contextKey);
   const programs: Program[] = query.data?.programs ?? [];
   const pagination = query.data?.pagination;
 
@@ -64,6 +64,27 @@ export function useMyPrograms(page: number, perPage: number) {
     isLoading: query.isLoading,
     error: query.error,
     isAdmin: !hasCountryScope,
+  };
+}
+
+// Programs assigned to the logged-in country user role (program_country_user_roles endpoint)
+export function useMyAssignedPrograms(page: number, perPage: number, enabled = true) {
+  const countryUserRoleId = useAuthStore((state) => state.countryUserRoleId);
+
+  const query = useQuery({
+    queryKey: [...assignmentKeys.byCountryUserRole(countryUserRoleId), "programs", page, perPage],
+    queryFn: () => assignmentService.getByCountryUserRolePath(countryUserRoleId, page, perPage),
+    staleTime: 5 * 60 * 1000,
+    enabled: enabled && countryUserRoleId > 0,
+  });
+
+  const programs: Program[] = (query.data?.assignments ?? []).map((assignment) => assignment.program);
+
+  return {
+    programs,
+    pagination: query.data?.pagination,
+    isLoading: query.isLoading,
+    error: query.error,
   };
 }
 
