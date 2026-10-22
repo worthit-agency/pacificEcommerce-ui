@@ -8,6 +8,7 @@ import { ChevronDown, ChevronRight, Eye, Plus, SquarePen, Trash2 } from "lucide-
 import { Fragment, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import DeleteProjectDialog from "./DeleteProjectDialog";
+import { parseDateOnly } from "@/utils/dateOnly";
 
 interface Pagination {
   total: number;
@@ -222,7 +223,7 @@ function ProgramProjectsSubTable({ programId, isCountryActive, searchTerm }: Pro
     };
 
     const formatDate = (date: Date | string) =>
-        new Date(date).toLocaleDateString("en-US", {
+        parseDateOnly(date).toLocaleDateString("en-US", {
             year: "numeric",
             month: "short",
             day: "numeric",
