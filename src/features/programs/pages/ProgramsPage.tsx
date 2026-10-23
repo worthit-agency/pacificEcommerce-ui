@@ -2,7 +2,7 @@ import { useState } from "react";
 import { Search, Plus, Loader2, FolderKanban } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { useMyPrograms, useDeleteProgram } from "../api/programQueries";
+import { useMyAssignedPrograms, useMyPrograms, useDeleteProgram } from "../api/programQueries";
 import { ProgramTableRow } from "../components/ProgramTableRow";
 import { ProgramCreateDialog } from "../components/ProgramCreateDialog";
 import { ProgramEditDialog } from "../components/ProgramEditDialog";
@@ -48,7 +48,11 @@ export function ProgramsPage() {
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedProgram, setSelectedProgram] = useState<Program | null>(null);
 
-  const { programs, pagination, isLoading, error } = useMyPrograms(currentPage, perPage);
+  // Project manager lists the programs assigned to them; country manager (and admin) list through /programs
+  const isProjectManager = (user?.roles ?? []).some((role) => role.name === "project-manager");
+  const defaultPrograms = useMyPrograms(currentPage, perPage, !isProjectManager);
+  const assignedPrograms = useMyAssignedPrograms(currentPage, perPage, isProjectManager);
+  const { programs, pagination, isLoading, error } = isProjectManager ? assignedPrograms : defaultPrograms;
   const deleteProgramMutation = useDeleteProgram();
 
   // Filter data by search term
