@@ -26,6 +26,7 @@ export const SCOPES = {
   // ===== Programs =====
   PROGRAMS_READ: "programs:read",
   PROGRAMS_WRITE: "programs:write",
+  PROGRAMS_UPDATE: "programs:update",
   PROGRAMS_VIEW_BY_COUNTRY: "programs:view_by_country",
   PROGRAMS_ALL: "programs:*",
   

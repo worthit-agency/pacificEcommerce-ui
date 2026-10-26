@@ -1,7 +1,7 @@
 import { Eye, SquarePen, Trash2, UserPlus } from "lucide-react";
 import type { Program } from "../types/program.types";
 import { DataTableRow, DataTableCell } from "@/shared/components/table";
-import { Can } from "@/features/auth/components/Can";
+import { Can, CanAny } from "@/features/auth/components/Can";
 import { SCOPES } from "@/features/auth/utils/permissions";
 import { formatCurrency } from "@/utils/formatCurrency";
 
@@ -169,7 +169,8 @@ export function ProgramTableRow({
           </Can>
 
           {/* Row 2: Edit + Delete */}
-          <Can scope={SCOPES.PROGRAMS_WRITE}>
+          {/* programs:update (country manager) edits only; deleting stays with programs:write */}
+          <CanAny scopes={[SCOPES.PROGRAMS_WRITE, SCOPES.PROGRAMS_UPDATE]}>
             {isCountryActive && program.can_edit !== false ? (
               <button
                 onClick={handleEdit}
@@ -181,6 +182,8 @@ export function ProgramTableRow({
             ) : (
               <span className="w-8 h-8" />
             )}
+          </CanAny>
+          <Can scope={SCOPES.PROGRAMS_WRITE}>
             {program.can_edit !== false && onDelete && isCountryActive ? (
               <button
                 onClick={handleDelete}
