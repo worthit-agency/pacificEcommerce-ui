@@ -54,9 +54,10 @@ export function ProgramEditDialog({
   } = useForm<ProgramUpdateFormData>({
     resolver: zodResolver(programUpdateSchema),
   });
-  // Set default values when program changes
+  // Set default values when the program changes or the dialog is (re)opened.
+  // Closing clears the SDG selection, so reopening the same program must reload it.
   useEffect(() => {
-    if (program) {
+    if (program && open) {
       reset({
         name: program.name,
         description: program.description,
@@ -75,7 +76,7 @@ export function ProgramEditDialog({
       setSelectedSdgs(program.sdgs?.map((sdg) => sdg.id) || []);
       setPreviewUrl(null);
     }
-  }, [program, reset]);
+  }, [program, open, reset]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
