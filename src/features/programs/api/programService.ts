@@ -103,15 +103,19 @@ export const programService = {
       });
     }
 
+    // apiClient defaults to application/json, which makes axios turn the FormData into JSON and drop the file
     const { data } = await apiClient.post<ApiResponse<Program>>(
       PROGRAMS_ENDPOINT,
-      formData
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
     );
     return data.data;
   },
 
   update: async (id: number, input: ProgramUpdateInput): Promise<Program> => {
     const formData = new FormData();
+    // PHP does not read uploaded files from a multipart PUT: send POST and spoof the method
+    formData.append("_method", "PUT");
     formData.append("name", input.name);
     formData.append("description", input.description);
     if (input.contact.id) {
@@ -140,9 +144,10 @@ export const programService = {
       });
     }
 
-    const { data } = await apiClient.put<ApiResponse<Program>>(
+    const { data } = await apiClient.post<ApiResponse<Program>>(
       `${PROGRAMS_ENDPOINT}/${id}`,
-      formData
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
     );
     return data.data;
   },
