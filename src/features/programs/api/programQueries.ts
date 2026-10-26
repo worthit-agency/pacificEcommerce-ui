@@ -243,6 +243,7 @@ export function useUpdateProgram() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: programKeys.lists() });
       queryClient.invalidateQueries({ queryKey: programKeys.detail(variables.id) });
+      queryClient.invalidateQueries({ queryKey: assignmentKeys.all });
       toast.success("Program updated successfully");
     },
     onError: (error: unknown) => {
@@ -276,6 +277,7 @@ export function useDeleteProgram() {
     mutationFn: (id: number) => programService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: programKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: assignmentKeys.all });
       toast.success("Program deleted successfully");
     },
     onError: (error: unknown) => {
