@@ -11,9 +11,9 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Loader2, Upload, X, Check } from "lucide-react";
-import { Can } from "@/features/auth/components/Can";
+import { CanAny } from "@/features/auth/components/Can";
 import { CannotAccess } from "@/features/auth/components/CannotAccess";
-import { useHasScope } from "@/features/auth/hooks/useHasScope";
+import { useHasAnyScope } from "@/features/auth/hooks/useHasScope";
 import { SCOPES } from "@/features/auth/utils/permissions";
 import { toast } from "sonner";
 import { useUpdateProgram } from "../api/programQueries";
@@ -36,7 +36,7 @@ export function ProgramEditDialog({
   open,
   onOpenChange,
 }: ProgramEditDialogProps) {
-  const canWrite = useHasScope(SCOPES.PROGRAMS_WRITE);
+  const canWrite = useHasAnyScope([SCOPES.PROGRAMS_WRITE, SCOPES.PROGRAMS_UPDATE]);
   const updateMutation = useUpdateProgram();
   const { data: sdgs } = useSdgs();
   const { data: programStates } = useProgramStates();
@@ -167,8 +167,8 @@ export function ProgramEditDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <Can 
-          scope={SCOPES.PROGRAMS_WRITE}
+        <CanAny
+          scopes={[SCOPES.PROGRAMS_WRITE, SCOPES.PROGRAMS_UPDATE]}
           fallback={
             <CannotAccess 
               message="Edit Program Restricted"
@@ -475,7 +475,7 @@ export function ProgramEditDialog({
             </Button>
           </DialogFooter>
         </form>
-        </Can>
+        </CanAny>
       </DialogContent>
     </Dialog>
   );
