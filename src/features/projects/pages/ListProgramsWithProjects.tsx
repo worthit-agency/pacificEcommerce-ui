@@ -1,4 +1,10 @@
-import { useMyAssignedPrograms, useMyPrograms } from "@/features/programs/api/programQueries";
+import {
+    ALL_PROGRAMS_PER_PAGE,
+    useMyAssignedPrograms,
+    useMyPrograms,
+    useMySharedPrograms,
+} from "@/features/programs/api/programQueries";
+import type { Program } from "@/features/programs/types/program.types";
 import { BookOpenCheck, Loader2, Search } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useQueries } from "@tanstack/react-query";
@@ -19,10 +25,29 @@ export default function ListProgramsWithProjects(){
     const debounceRef = useRef<number | null>(null);
 
     const user = useAuthStore((state) => state.user);
-    // Country manager lists every program of the country; project manager only the programs assigned to them
+    // Country manager lists every program of the country; project manager the programs assigned to them plus the ones shared with them
     const isCountryManager = (user?.roles ?? []).some((role) => role.name === "country-manager");
     const countryManagerPrograms = useMyPrograms(page, perPage, isCountryManager);
-    const projectManagerPrograms = useMyAssignedPrograms(page, perPage, !isCountryManager);
+    // Project manager list is fed by two services: assigned programs and shared programs (invites received)
+    const assignedPrograms = useMyAssignedPrograms(1, ALL_PROGRAMS_PER_PAGE, !isCountryManager);
+    const sharedPrograms = useMySharedPrograms(!isCountryManager);
+    const programsById = new Map<number, Program>();
+    [...assignedPrograms.programs, ...sharedPrograms.programs].forEach((program) => {
+        if (!programsById.has(program.id)) programsById.set(program.id, program);
+    });
+    const allProjectManagerPrograms = [...programsById.values()];
+    const pageStart = (page - 1) * perPage;
+    const projectManagerPrograms = {
+        programs: allProjectManagerPrograms.slice(pageStart, pageStart + perPage),
+        pagination: {
+            current_page: page,
+            last_page: Math.max(1, Math.ceil(allProjectManagerPrograms.length / perPage)),
+            per_page: perPage,
+            total: allProjectManagerPrograms.length,
+        },
+        isLoading: assignedPrograms.isLoading || sharedPrograms.isLoading,
+        error: assignedPrograms.error ?? sharedPrograms.error,
+    };
     const { programs, pagination, isLoading, error } = isCountryManager ? countryManagerPrograms : projectManagerPrograms;
     const searchTermTrimmed = debouncedSearchTerm.trim();
 

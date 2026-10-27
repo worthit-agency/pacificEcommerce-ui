@@ -134,6 +134,18 @@ export interface InviteProgram {
   invited_user_role_id: number;
 }
 
+// Invite received by the logged-in user, with the program that was shared (GET /invite_programs/program-country-user-roles/{id})
+export interface ReceivedInviteProgram extends InviteProgram {
+  program_country_user_role?: {
+    id: number;
+    program: Program;
+    country_user_role: {
+      id: number;
+      country: { id: number; name: string; active: boolean } | null;
+    };
+  };
+}
+
 export interface InviteProgramListResponse {
   invites: InviteProgram[];
   total: number;
