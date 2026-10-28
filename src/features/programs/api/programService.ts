@@ -11,6 +11,7 @@ import type {
   InviteCandidatesResponse,
   InviteProgramListResponse,
   InviteProgram,
+  ReceivedInviteProgram,
 } from "../types/program.types";
 import type { PaginatedResult } from "@/shared/components/AsyncSearchSelect/asyncSearch.type";
 
@@ -292,6 +293,36 @@ export const inviteProgramService = {
     );
 
     return data.data.invites;
+  },
+
+  // GET /invite_programs/program-country-user-roles/{invitedUserRoleId}: programs shared with that user_role
+  getSharedPrograms: async (invitedUserRoleId: number): Promise<Program[]> => {
+    // Not paginated: returns every invite received as a plain array
+    const { data } = await apiClient.get<ApiResponse<ReceivedInviteProgram[]>>(
+      `${INVITES_ENDPOINT}/program-country-user-roles/${invitedUserRoleId}`
+    );
+
+    return data.data.flatMap((invite): Program[] => {
+      const assignment = invite.program_country_user_role;
+      if (!assignment?.program) return [];
+
+      // The program of an invite does not list its countries: the owner assignment carries the country
+      const ownerCountry = assignment.country_user_role?.country;
+      return [
+        {
+          ...assignment.program,
+          can_edit: false,
+          country_user_roles: ownerCountry
+            ? [
+                {
+                  id: assignment.country_user_role.id,
+                  country: { ...ownerCountry, currency_code: "" },
+                },
+              ]
+            : assignment.program.country_user_roles,
+        },
+      ];
+    });
   },
 
   create: async (payload: {
