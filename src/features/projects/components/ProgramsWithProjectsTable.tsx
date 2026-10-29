@@ -1,4 +1,5 @@
-import { useHasScope } from "@/features/auth/hooks/useHasScope";
+import { useHasAnyScope, useHasScope } from "@/features/auth/hooks/useHasScope";
+import { SCOPES } from "@/features/auth/utils/permissions";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import type { Program } from "@/features/programs/types/program.types";
 import { useDeleteProject } from "../hooks/useDeleteProject";
@@ -192,7 +193,8 @@ function ProgramProjectsSubTable({ programId, isCountryActive, searchTerm }: Pro
     const [selectedProject, setSelectedProject] = useState<ProjectTable | null>(null);
     const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
-    const canEdit = useHasScope("projects:write");
+    // projects:update (country manager) edits only; creating and deleting stay with their own scopes
+    const canEdit = useHasAnyScope([SCOPES.PROJECTS_WRITE, SCOPES.PROJECTS_UPDATE]);
     const canDelete = useHasScope("projects:delete");
     const navigate = useNavigate();
 

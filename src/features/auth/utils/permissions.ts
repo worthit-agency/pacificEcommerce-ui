@@ -16,6 +16,7 @@ export const SCOPES = {
   // ===== Projects =====
   PROJECTS_READ: "projects:read",
   PROJECTS_WRITE: "projects:write",
+  PROJECTS_UPDATE: "projects:update",
   PROJECTS_CREATE: "projects:create",
   PROJECTS_DELETE: "projects:delete",
   PROJECTS_WEIGHT: "projects:weight",

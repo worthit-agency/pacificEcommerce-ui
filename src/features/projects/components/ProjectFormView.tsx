@@ -123,6 +123,9 @@ export default function ProjectFormView({ mode, programName, form, onSubmit, onI
     const canEditWeight = useAuthStore((state) => state.hasScope("projects:weight"));
     const isCountryManager = (user?.roles ?? []).some((role) => role.name === "country-manager") && !isAdmin;
     const canShowWeight = mode === "edit" && canEditWeight && isCountryManager;
+    // A country manager with projects:update edits every field; without it the form is weight-only
+    const canEditFields = useAuthStore((state) => state.hasScope("projects:update") || state.hasScope("projects:write"));
+    const isWeightOnly = isCountryManager && !canEditFields;
     const useProgramContext = Boolean(programId);
 
 
@@ -188,7 +191,7 @@ export default function ProjectFormView({ mode, programName, form, onSubmit, onI
                 <BackArrow backTo="/app/projects" /> 
             </div>
             <form className="space-y-6" onSubmit={form.form.handleSubmit(onSubmit, onInvalid)}>
-                {isCountryManager && (
+                {isWeightOnly && (
                     <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                         Your role only allows editing the project weight. All other fields are read-only.
                     </div>
@@ -210,7 +213,7 @@ export default function ProjectFormView({ mode, programName, form, onSubmit, onI
                         )}
                     </div>
                 )}
-                <div className={`space-y-6${isCountryManager ? " pointer-events-none opacity-60 select-none" : ""}`}>
+                <div className={`space-y-6${isWeightOnly ? " pointer-events-none opacity-60 select-none" : ""}`}>
                 <div className="flex flex-col space-y-2">
                     <Label className="text-gray-700">NAME</Label>
                     <Input className="input-default" placeholder="Type the project name" {...form.form.register("name")} />
