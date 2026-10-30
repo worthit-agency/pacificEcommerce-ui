@@ -2,9 +2,10 @@ import { Loader2 } from "lucide-react";
 import { useParams } from "react-router-dom";
 import { useProject } from "../hooks/useProjects";
 import BackArrow from "@/shared/components/backArrow/BackArrow";
+import { parseDateOnly } from "@/utils/dateOnly";
 
 function formatDate(date: Date | string): string {
-  const parsedDate = new Date(date);
+  const parsedDate = parseDateOnly(date);
 
   if (Number.isNaN(parsedDate.getTime())) {
     return "-";

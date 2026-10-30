@@ -1,5 +1,10 @@
 import { useQuery } from "@tanstack/react-query";
-import { getProjectPaginatedByProgramId, getProjectsByProjectId } from "../services/project.api";
+import { useAuthStore } from "@/features/auth/store/authStore";
+import {
+  getProjectPaginatedByProgramIdForCountryManager,
+  getProjectPaginatedByProgramIdForProjectManager,
+  getProjectsByProjectId,
+} from "../services/project.api";
 
 export function useProjects(
   page: number,
@@ -8,9 +13,15 @@ export function useProjects(
   search: string,
   enabled = true
 ) {
+  const user = useAuthStore((state) => state.user);
+  const isCountryManager = (user?.roles ?? []).some((role) => role.name === "country-manager");
+  const getProjectsPage = isCountryManager
+    ? getProjectPaginatedByProgramIdForCountryManager
+    : getProjectPaginatedByProgramIdForProjectManager;
+
   return useQuery({
-    queryKey: ["projects", programId, page, perPage, search],
-    queryFn: () => getProjectPaginatedByProgramId(page, perPage, programId, search),
+    queryKey: ["projects", programId, page, perPage, search, isCountryManager ? "country-manager" : "project-manager"],
+    queryFn: () => getProjectsPage(page, perPage, programId, search),
     placeholderData: (prev) => prev,
     staleTime: 1000 * 10,
     enabled,

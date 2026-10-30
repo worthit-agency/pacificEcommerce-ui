@@ -15,6 +15,9 @@ interface ApiError {
   };
 }
 
+// The assignments endpoint is not paginated, so asking for "everything" is a single page
+export const ALL_PROGRAMS_PER_PAGE = 1000;
+
 export const programKeys = {
   all: ["programs"] as const,
   lists: () => [...programKeys.all, "list"] as const,
@@ -32,6 +35,7 @@ export const assignmentKeys = {
 export const inviteKeys = {
   all: ["program-invites"] as const,
   byOwnerAssignment: (id: number) => [...inviteKeys.all, "owner", id] as const,
+  received: (userRoleId: number) => [...inviteKeys.all, "received", userRoleId] as const,
   candidates: (id: number, page: number, perPage: number, search: string) =>
     [...inviteKeys.all, "candidates", id, page, perPage, search] as const,
 };
@@ -50,11 +54,11 @@ export function useProgramsPaginated(
   });
 }
 
-export function useMyPrograms(page: number, perPage: number) {
+export function useMyPrograms(page: number, perPage: number, enabled = true) {
   const { hasCountryScope, countryUserRoleId } = useAuthStore();
   const contextKey = hasCountryScope ? `country:${countryUserRoleId}` : "admin";
 
-  const query = useProgramsPaginated(page, perPage, true, contextKey);
+  const query = useProgramsPaginated(page, perPage, enabled, contextKey);
   const programs: Program[] = query.data?.programs ?? [];
   const pagination = query.data?.pagination;
 
@@ -64,6 +68,47 @@ export function useMyPrograms(page: number, perPage: number) {
     isLoading: query.isLoading,
     error: query.error,
     isAdmin: !hasCountryScope,
+  };
+}
+
+// Programs assigned to the logged-in country user role (program_country_user_roles endpoint)
+export function useMyAssignedPrograms(page: number, perPage: number, enabled = true) {
+  const countryUserRoleId = useAuthStore((state) => state.countryUserRoleId);
+
+  const query = useQuery({
+    queryKey: [...assignmentKeys.byCountryUserRole(countryUserRoleId), "programs", page, perPage],
+    queryFn: () => assignmentService.getByCountryUserRolePath(countryUserRoleId, page, perPage),
+    staleTime: 5 * 60 * 1000,
+    enabled: enabled && countryUserRoleId > 0,
+  });
+
+  const programs: Program[] = (query.data?.assignments ?? []).map((assignment) => assignment.program);
+
+  return {
+    programs,
+    pagination: query.data?.pagination,
+    isLoading: query.isLoading,
+    error: query.error,
+  };
+}
+
+// Programs shared with the logged-in user (invites received), from invite_programs/program-country-user-roles
+export function useMySharedPrograms(enabled = true) {
+  const userRoleId = useAuthStore((state) => state.user?.country_user_role?.user_role_id ?? 0);
+
+  const query = useQuery({
+    queryKey: inviteKeys.received(userRoleId),
+    queryFn: () => inviteProgramService.getSharedPrograms(userRoleId),
+    staleTime: 60 * 1000,
+    enabled: enabled && userRoleId > 0,
+  });
+
+  const programs: Program[] = query.data ?? [];
+
+  return {
+    programs,
+    isLoading: query.isLoading,
+    error: query.error,
   };
 }
 
@@ -222,6 +267,7 @@ export function useUpdateProgram() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: programKeys.lists() });
       queryClient.invalidateQueries({ queryKey: programKeys.detail(variables.id) });
+      queryClient.invalidateQueries({ queryKey: assignmentKeys.all });
       toast.success("Program updated successfully");
     },
     onError: (error: unknown) => {
@@ -255,6 +301,7 @@ export function useDeleteProgram() {
     mutationFn: (id: number) => programService.delete(id),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: programKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: assignmentKeys.all });
       toast.success("Program deleted successfully");
     },
     onError: (error: unknown) => {

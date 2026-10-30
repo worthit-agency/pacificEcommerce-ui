@@ -11,6 +11,7 @@ import type {
   InviteCandidatesResponse,
   InviteProgramListResponse,
   InviteProgram,
+  ReceivedInviteProgram,
 } from "../types/program.types";
 import type { PaginatedResult } from "@/shared/components/AsyncSearchSelect/asyncSearch.type";
 
@@ -103,15 +104,19 @@ export const programService = {
       });
     }
 
+    // apiClient defaults to application/json, which makes axios turn the FormData into JSON and drop the file
     const { data } = await apiClient.post<ApiResponse<Program>>(
       PROGRAMS_ENDPOINT,
-      formData
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
     );
     return data.data;
   },
 
   update: async (id: number, input: ProgramUpdateInput): Promise<Program> => {
     const formData = new FormData();
+    // PHP does not read uploaded files from a multipart PUT: send POST and spoof the method
+    formData.append("_method", "PUT");
     formData.append("name", input.name);
     formData.append("description", input.description);
     if (input.contact.id) {
@@ -140,9 +145,10 @@ export const programService = {
       });
     }
 
-    const { data } = await apiClient.put<ApiResponse<Program>>(
+    const { data } = await apiClient.post<ApiResponse<Program>>(
       `${PROGRAMS_ENDPOINT}/${id}`,
-      formData
+      formData,
+      { headers: { "Content-Type": "multipart/form-data" } }
     );
     return data.data;
   },
@@ -177,6 +183,30 @@ export const assignmentService = {
         last_page: data.data.last_page,
         per_page: data.data.per_page,
         total: data.data.total,
+      },
+    };
+  },
+
+  // GET /program_country_user_roles/country-user-role/{id}: programs assigned to that country user role
+  getByCountryUserRolePath: async (
+    countryUserRoleId: number,
+    page = 1,
+    perPage = 10
+  ) => {
+    // The endpoint is not paginated: it returns every assignment as a plain array
+    const { data } = await apiClient.get<ApiResponse<ProgramAssignment[]>>(
+      `${ASSIGNMENTS_ENDPOINT}/country-user-role/${countryUserRoleId}`
+    );
+    const all = data.data.filter((assignment) => assignment.program);
+    const start = (page - 1) * perPage;
+
+    return {
+      assignments: all.slice(start, start + perPage),
+      pagination: {
+        current_page: page,
+        last_page: Math.max(1, Math.ceil(all.length / perPage)),
+        per_page: perPage,
+        total: all.length,
       },
     };
   },
@@ -263,6 +293,36 @@ export const inviteProgramService = {
     );
 
     return data.data.invites;
+  },
+
+  // GET /invite_programs/program-country-user-roles/{invitedUserRoleId}: programs shared with that user_role
+  getSharedPrograms: async (invitedUserRoleId: number): Promise<Program[]> => {
+    // Not paginated: returns every invite received as a plain array
+    const { data } = await apiClient.get<ApiResponse<ReceivedInviteProgram[]>>(
+      `${INVITES_ENDPOINT}/program-country-user-roles/${invitedUserRoleId}`
+    );
+
+    return data.data.flatMap((invite): Program[] => {
+      const assignment = invite.program_country_user_role;
+      if (!assignment?.program) return [];
+
+      // The program of an invite does not list its countries: the owner assignment carries the country
+      const ownerCountry = assignment.country_user_role?.country;
+      return [
+        {
+          ...assignment.program,
+          can_edit: false,
+          country_user_roles: ownerCountry
+            ? [
+                {
+                  id: assignment.country_user_role.id,
+                  country: { ...ownerCountry, currency_code: "" },
+                },
+              ]
+            : assignment.program.country_user_roles,
+        },
+      ];
+    });
   },
 
   create: async (payload: {

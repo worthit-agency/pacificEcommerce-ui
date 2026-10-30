@@ -13,6 +13,9 @@ import type { Measure } from "@/features/measures/types/measureTypes";
 import { fetchMeasuresForSelect } from "@/features/measures/services/measure.api";
 import { Controller, useWatch } from "react-hook-form";
 import { Calendar28 } from "./DatePicker";
+
+// The end date picker offers years up to 2050
+const END_DATE_MAX_MONTH = new Date(2050, 11);
 import { Button } from "@/components/ui/button";
 import { IndicatorSection } from "./IndicatorSection";
 import type { Beneficiary } from "../types/project.types";
@@ -120,6 +123,9 @@ export default function ProjectFormView({ mode, programName, form, onSubmit, onI
     const canEditWeight = useAuthStore((state) => state.hasScope("projects:weight"));
     const isCountryManager = (user?.roles ?? []).some((role) => role.name === "country-manager") && !isAdmin;
     const canShowWeight = mode === "edit" && canEditWeight && isCountryManager;
+    // A country manager with projects:update edits every field; without it the form is weight-only
+    const canEditFields = useAuthStore((state) => state.hasScope("projects:update") || state.hasScope("projects:write"));
+    const isWeightOnly = isCountryManager && !canEditFields;
     const useProgramContext = Boolean(programId);
 
 
@@ -185,7 +191,7 @@ export default function ProjectFormView({ mode, programName, form, onSubmit, onI
                 <BackArrow backTo="/app/projects" /> 
             </div>
             <form className="space-y-6" onSubmit={form.form.handleSubmit(onSubmit, onInvalid)}>
-                {isCountryManager && (
+                {isWeightOnly && (
                     <div className="rounded-md border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">
                         Your role only allows editing the project weight. All other fields are read-only.
                     </div>
@@ -207,7 +213,7 @@ export default function ProjectFormView({ mode, programName, form, onSubmit, onI
                         )}
                     </div>
                 )}
-                <div className={`space-y-6${isCountryManager ? " pointer-events-none opacity-60 select-none" : ""}`}>
+                <div className={`space-y-6${isWeightOnly ? " pointer-events-none opacity-60 select-none" : ""}`}>
                 <div className="flex flex-col space-y-2">
                     <Label className="text-gray-700">NAME</Label>
                     <Input className="input-default" placeholder="Type the project name" {...form.form.register("name")} />
@@ -269,7 +275,7 @@ export default function ProjectFormView({ mode, programName, form, onSubmit, onI
                     </div>
                     <div className="flex flex-col space-y-2">
                         <Label className="text-gray-700">END DATE</Label>
-                        <Controller control={form.form.control} name="end_date" render={({ field }) => ( <Calendar28 value={field.value ?? null} onChange={field.onChange} />)} />
+                        <Controller control={form.form.control} name="end_date" render={({ field }) => ( <Calendar28 value={field.value ?? null} onChange={field.onChange} endMonth={END_DATE_MAX_MONTH} />)} />
                         {form.form.formState.errors.end_date && (
                             <p className="text-sm text-red-600">{typeof form.form.formState.errors.end_date.message === 'string' ? form.form.formState.errors.end_date.message : 'Invalid input'}</p>
                         )}

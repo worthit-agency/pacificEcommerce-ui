@@ -5,6 +5,8 @@ export interface Role {
 
 export interface CountryUserRole {
   id: number;
+  // Id of the user_role behind this assignment; absent in sessions persisted before the backend sent it
+  user_role_id?: number;
   country: { id: number; name: string; active: boolean };
   role?: { id: number; name: string };
 }

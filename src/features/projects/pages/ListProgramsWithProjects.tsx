@@ -1,10 +1,20 @@
-import { useMyPrograms } from "@/features/programs/api/programQueries";
+import {
+    ALL_PROGRAMS_PER_PAGE,
+    useMyAssignedPrograms,
+    useMyPrograms,
+    useMySharedPrograms,
+} from "@/features/programs/api/programQueries";
+import type { Program } from "@/features/programs/types/program.types";
 import { BookOpenCheck, Loader2, Search } from "lucide-react";
 import { useState, useEffect, useRef } from "react";
 import { useQueries } from "@tanstack/react-query";
 import ProgramsWithProjectsTable from "../components/ProgramsWithProjectsTable";
 import { EmptyState } from "@/shared/components/EmptyState";
-import { getProjectPaginatedByProgramId } from "../services/project.api";
+import { useAuthStore } from "@/features/auth/store/authStore";
+import {
+    getProjectPaginatedByProgramIdForCountryManager,
+    getProjectPaginatedByProgramIdForProjectManager,
+} from "../services/project.api";
 
 export default function ListProgramsWithProjects(){
     const [page, setPage] = useState(1);
@@ -14,7 +24,31 @@ export default function ListProgramsWithProjects(){
     const [debouncedSearchTerm, setDebouncedSearchTerm] = useState("");
     const debounceRef = useRef<number | null>(null);
 
-    const { programs, pagination, isLoading, error } = useMyPrograms(page, perPage);
+    const user = useAuthStore((state) => state.user);
+    // Country manager lists every program of the country; project manager the programs assigned to them plus the ones shared with them
+    const isCountryManager = (user?.roles ?? []).some((role) => role.name === "country-manager");
+    const countryManagerPrograms = useMyPrograms(page, perPage, isCountryManager);
+    // Project manager list is fed by two services: assigned programs and shared programs (invites received)
+    const assignedPrograms = useMyAssignedPrograms(1, ALL_PROGRAMS_PER_PAGE, !isCountryManager);
+    const sharedPrograms = useMySharedPrograms(!isCountryManager);
+    const programsById = new Map<number, Program>();
+    [...assignedPrograms.programs, ...sharedPrograms.programs].forEach((program) => {
+        if (!programsById.has(program.id)) programsById.set(program.id, program);
+    });
+    const allProjectManagerPrograms = [...programsById.values()];
+    const pageStart = (page - 1) * perPage;
+    const projectManagerPrograms = {
+        programs: allProjectManagerPrograms.slice(pageStart, pageStart + perPage),
+        pagination: {
+            current_page: page,
+            last_page: Math.max(1, Math.ceil(allProjectManagerPrograms.length / perPage)),
+            per_page: perPage,
+            total: allProjectManagerPrograms.length,
+        },
+        isLoading: assignedPrograms.isLoading || sharedPrograms.isLoading,
+        error: assignedPrograms.error ?? sharedPrograms.error,
+    };
+    const { programs, pagination, isLoading, error } = isCountryManager ? countryManagerPrograms : projectManagerPrograms;
     const searchTermTrimmed = debouncedSearchTerm.trim();
 
     useEffect(() => {
@@ -34,10 +68,14 @@ export default function ListProgramsWithProjects(){
         };
     }, [searchTerm]);
 
+    const getProjectsPage = isCountryManager
+        ? getProjectPaginatedByProgramIdForCountryManager
+        : getProjectPaginatedByProgramIdForProjectManager;
+
     const projectSearchQueries = useQueries({
         queries: programs.map((program) => ({
-            queryKey: ["projects", program.id, 1, 1, searchTermTrimmed],
-            queryFn: () => getProjectPaginatedByProgramId(1, 1, program.id, searchTermTrimmed),
+            queryKey: ["projects", program.id, 1, 1, searchTermTrimmed, isCountryManager ? "country-manager" : "project-manager"],
+            queryFn: () => getProjectsPage(1, 1, program.id, searchTermTrimmed),
             enabled: searchTermTrimmed.length > 0,
             staleTime: 10 * 1000,
         })),

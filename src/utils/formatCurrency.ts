@@ -1,3 +1,7 @@
 export function formatCurrency(amount: number, code: string): string {
-    return `${amount.toFixed(2)} ${code}`;
+    const formatted = amount.toLocaleString("en-US", {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+    });
+    return `${formatted} ${code}`;
 }
