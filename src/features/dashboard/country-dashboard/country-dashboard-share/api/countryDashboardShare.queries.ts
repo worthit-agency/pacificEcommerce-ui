@@ -1,13 +1,17 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { countryDashboardShareService } from "./countryDashboardShare.service";
-import type { CreateCountryDashboardShareInput } from "../types/countryDashboardShare.types";
+import type {
+  CreateCountryDashboardShareInput,
+  UpdateCountryUserRoleStatusInput,
+} from "../types/countryDashboardShare.types";
 
 export const countryDashboardShareKeys = {
   all: ["country-dashboard-shares"] as const,
   adminCandidates: () => [...countryDashboardShareKeys.all, "admin-candidates"] as const,
   myShares: () => [...countryDashboardShareKeys.all, "my-shares"] as const,
   visibleForAdmin: () => [...countryDashboardShareKeys.all, "visible-for-admin"] as const,
+  projectManagers: (countryId: number) => [...countryDashboardShareKeys.all, "project-managers", countryId] as const,
 };
 
 export function useCountryDashboardShareAdminCandidates(page: number = 1, perPage: number = 50) {
@@ -30,6 +34,21 @@ export function useVisibleCountryDashboardSharesForAdmin(page: number = 1, perPa
   return useQuery({
     queryKey: [...countryDashboardShareKeys.visibleForAdmin(), page, perPage],
     queryFn: () => countryDashboardShareService.getVisibleForAdmin(page, perPage),
+    staleTime: 30 * 1000,
+  });
+}
+
+export function useCountryProjectManagers(
+  countryId: number | undefined,
+  page: number = 1,
+  perPage: number = 10,
+  search: string = ""
+) {
+  return useQuery({
+    queryKey: [...countryDashboardShareKeys.projectManagers(countryId ?? 0), page, perPage, search],
+    queryFn: () => countryDashboardShareService.getProjectManagersByCountry(countryId as number, page, perPage, search),
+    enabled: !!countryId,
+    placeholderData: (prev) => prev,
     staleTime: 30 * 1000,
   });
 }
@@ -63,6 +82,26 @@ export function useDeleteCountryDashboardShare() {
     onError: (error: Error) => {
       const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message ||
         "Failed to revoke country dashboard share";
+      toast.error(message);
+    },
+  });
+}
+
+export function useUpdateCountryUserRoleStatus() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (input: UpdateCountryUserRoleStatusInput) =>
+      countryDashboardShareService.updateCountryUserRoleStatus(input),
+    onSuccess: (_data, input) => {
+      toast.success(
+        input.status === "approved" ? "Project manager approved successfully" : "Project manager unapproved successfully"
+      );
+      queryClient.invalidateQueries({ queryKey: countryDashboardShareKeys.all });
+    },
+    onError: (error: Error) => {
+      const message = (error as { response?: { data?: { message?: string } } }).response?.data?.message ||
+        "Failed to update the project manager status";
       toast.error(message);
     },
   });
