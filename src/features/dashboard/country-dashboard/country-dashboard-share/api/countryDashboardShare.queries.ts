@@ -38,11 +38,17 @@ export function useVisibleCountryDashboardSharesForAdmin(page: number = 1, perPa
   });
 }
 
-export function useCountryProjectManagers(countryId: number | undefined) {
+export function useCountryProjectManagers(
+  countryId: number | undefined,
+  page: number = 1,
+  perPage: number = 10,
+  search: string = ""
+) {
   return useQuery({
-    queryKey: countryDashboardShareKeys.projectManagers(countryId ?? 0),
-    queryFn: () => countryDashboardShareService.getProjectManagersByCountry(countryId as number),
+    queryKey: [...countryDashboardShareKeys.projectManagers(countryId ?? 0), page, perPage, search],
+    queryFn: () => countryDashboardShareService.getProjectManagersByCountry(countryId as number, page, perPage, search),
     enabled: !!countryId,
+    placeholderData: (prev) => prev,
     staleTime: 30 * 1000,
   });
 }

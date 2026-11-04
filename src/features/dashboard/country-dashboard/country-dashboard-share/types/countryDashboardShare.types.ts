@@ -62,6 +62,14 @@ export interface CountryProjectManager {
   } | null;
 }
 
+export interface CountryProjectManagersPage {
+  project_managers: CountryProjectManager[];
+  current_page: number;
+  last_page: number;
+  per_page: number;
+  total: number;
+}
+
 export interface UpdateCountryUserRoleStatusInput {
   countryUserRoleId: number;
   status: CountryUserRoleStatus;
