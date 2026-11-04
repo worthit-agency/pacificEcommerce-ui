@@ -7,6 +7,8 @@ import type { UserListResponse } from "@/features/users/types/user.types";
 import type {
   CountryDashboardShare,
   CountryDashboardShareListResponse,
+  CountryProjectManager,
+  UpdateCountryUserRoleStatusInput,
   CreateCountryDashboardShareInput,
 } from "../types/countryDashboardShare.types";
 
@@ -38,6 +40,26 @@ export const countryDashboardShareService = {
       {
         params: { page, per_page: perPage },
       }
+    );
+
+    return data.data;
+  },
+
+  getProjectManagersByCountry: async (countryId: number): Promise<CountryProjectManager[]> => {
+    const { data } = await apiClient.get<ApiResponse<CountryProjectManager[]>>(
+      `/country_user_roles/country/${countryId}/project-managers`
+    );
+
+    return data.data;
+  },
+
+  updateCountryUserRoleStatus: async ({
+    countryUserRoleId,
+    status,
+  }: UpdateCountryUserRoleStatusInput): Promise<CountryProjectManager> => {
+    const { data } = await apiClient.put<ApiResponse<CountryProjectManager>>(
+      `/country_user_roles/${countryUserRoleId}/status`,
+      { status }
     );
 
     return data.data;

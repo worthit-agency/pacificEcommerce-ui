@@ -46,3 +46,23 @@ export interface CreateCountryDashboardShareInput {
   country_id: number;
   shared_user_role_id: number;
 }
+
+export type CountryUserRoleStatus = "approved" | "unapproved";
+
+export interface CountryProjectManager {
+  country_user_role_id: number;
+  country_id: number;
+  user_role_id: number;
+  status: CountryUserRoleStatus;
+  user: {
+    id: number;
+    name: string;
+    email: string;
+    user_state: string | null;
+  } | null;
+}
+
+export interface UpdateCountryUserRoleStatusInput {
+  countryUserRoleId: number;
+  status: CountryUserRoleStatus;
+}

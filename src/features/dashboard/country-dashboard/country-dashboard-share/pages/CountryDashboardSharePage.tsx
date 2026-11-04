@@ -14,6 +14,8 @@ import { EmptyState } from "@/shared/components/EmptyState";
 import { useAuthStore } from "@/features/auth/store/authStore";
 import {
   useCountryDashboardShareAdminCandidates,
+  useCountryProjectManagers,
+  useUpdateCountryUserRoleStatus,
   useCreateCountryDashboardShare,
   useDeleteCountryDashboardShare,
   useMyCountryDashboardShares,
@@ -33,10 +35,16 @@ export default function CountryDashboardSharePage() {
   } = useCountryDashboardShareAdminCandidates(1, 100);
   const { data: mySharesData, isLoading: isLoadingShares } = useMyCountryDashboardShares(1, 200);
   const { data: joinRequestsData, isLoading: isLoadingPMs } = useCountryJoinRequests();
+  const {
+    data: countryProjectManagers = [],
+    isLoading: isLoadingCountryPMs,
+    error: countryPMsError,
+  } = useCountryProjectManagers(isCountryManager ? countryId : undefined);
 
   const createShareMutation = useCreateCountryDashboardShare();
   const deleteShareMutation = useDeleteCountryDashboardShare();
   const reviewMutation = useReviewJoinRequest();
+  const updateStatusMutation = useUpdateCountryUserRoleStatus();
 
   const approvedByAdminUserId = useMemo(() => {
     const map = new Map<number, number>();
@@ -72,7 +80,7 @@ export default function CountryDashboardSharePage() {
     );
   }
 
-  if (isLoadingAdmins || isLoadingShares || isLoadingPMs) {
+  if (isLoadingAdmins || isLoadingShares || isLoadingPMs || isLoadingCountryPMs) {
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
         <div className="text-center space-y-4">
@@ -182,7 +190,7 @@ export default function CountryDashboardSharePage() {
 
       {/* Project Managers Section */}
       <div className="space-y-3">
-        <h2 className="text-lg font-semibold">Project Managers</h2>
+        <h2 className="text-lg font-semibold">Project Manager Invite</h2>
         {pmRequests.length === 0 ? (
           <EmptyState
             icon={Share2}
@@ -238,6 +246,83 @@ export default function CountryDashboardSharePage() {
                           onClick={() => {
                             reviewMutation.mutate({ id: request.id, action: 'approve' });
                           }}
+                        >
+                          Approve
+                        </Button>
+                      )}
+                    </DataTableCell>
+                  </DataTableRow>
+                );
+              })}
+            </DataTableBody>
+          </DataTable>
+        )}
+      </div>
+
+      {/* Project Managers related by country */}
+      <div className="space-y-3">
+        <h2 className="text-lg font-semibold">Project Manager by Country</h2>
+        {countryPMsError ? (
+          <p className="text-sm text-red-600">
+            {(countryPMsError as { response?: { data?: { message?: string } } })?.response?.data?.message ??
+              "Failed to load the project managers of your country."}
+          </p>
+        ) : countryProjectManagers.length === 0 ? (
+          <EmptyState
+            icon={Share2}
+            title="No project managers in your country"
+            description="No project managers are assigned to your country yet."
+          />
+        ) : (
+          <DataTable>
+            <DataTableHeader>
+              <tr>
+                <DataTableHead className="min-w-[220px]">Name</DataTableHead>
+                <DataTableHead className="min-w-[220px]">Email</DataTableHead>
+                <DataTableHead className="min-w-[160px]">Status</DataTableHead>
+                <DataTableHead className="min-w-[180px]">Actions</DataTableHead>
+              </tr>
+            </DataTableHeader>
+            <DataTableBody>
+              {countryProjectManagers.map((pm) => {
+                const isApproved = pm.status === 'approved';
+
+                return (
+                  <DataTableRow key={pm.country_user_role_id}>
+                    <DataTableCell className="font-medium text-gray-900">{pm.user?.name ?? 'Unknown'}</DataTableCell>
+                    <DataTableCell>{pm.user?.email ?? '-'}</DataTableCell>
+                    <DataTableCell>
+                      <span className={isApproved ? 'text-green-700 font-medium' : 'text-amber-700 font-medium'}>
+                        {isApproved ? 'Approved' : 'Unapproved'}
+                      </span>
+                    </DataTableCell>
+                    <DataTableCell>
+                      {isApproved ? (
+                        <Button
+                          type="button"
+                          variant="destructive"
+                          size="sm"
+                          disabled={updateStatusMutation.isPending}
+                          onClick={() =>
+                            updateStatusMutation.mutate({
+                              countryUserRoleId: pm.country_user_role_id,
+                              status: 'unapproved',
+                            })
+                          }
+                        >
+                          Unapprove
+                        </Button>
+                      ) : (
+                        <Button
+                          type="button"
+                          size="sm"
+                          disabled={updateStatusMutation.isPending}
+                          onClick={() =>
+                            updateStatusMutation.mutate({
+                              countryUserRoleId: pm.country_user_role_id,
+                              status: 'approved',
+                            })
+                          }
                         >
                           Approve
                         </Button>
