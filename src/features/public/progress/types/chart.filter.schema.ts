@@ -1,9 +1,11 @@
 import z from "zod";
+import { Currency } from "@/features/currency/models/Currency";
 
 export const filterSchema = z.object({
   country: z.object({
     id: z.number(),
-    name: z.string()
+    name: z.string(),
+    currency: z.instanceof(Currency).optional()
   }).nullable(),
 
   category: z.enum(["overall", "kpa", "strategic_output", "measure"]),
