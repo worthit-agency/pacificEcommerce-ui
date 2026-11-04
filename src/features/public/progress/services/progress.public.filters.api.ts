@@ -1,4 +1,5 @@
 import { publicApiClient } from "@/shared/lib/axios.public";
+import { Currency } from "@/features/currency/models/Currency";
 import type { Country } from "../../projects/types/country.type";
 import type { StrategicOutput } from "../../projects/types/strategic.output.type";
 import { mapStrategicOutputs } from "../../projects/mappers/strategic.output.mapper";
@@ -24,6 +25,7 @@ export async function fetchCountriesForPublicProgress(params: {
     const countries = (data.data?.countries || []).map((country: any) => ({
       id: country.id,
       name: country.name,
+      currency: country.currency ? new Currency(country.currency.id, country.currency.code) : undefined,
     }));
     const pagination = data.data || { current_page: 1, last_page: 1 };
 

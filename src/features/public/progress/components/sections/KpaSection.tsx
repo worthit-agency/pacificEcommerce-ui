@@ -2,16 +2,14 @@ import useAllKpasImplementation from "../../hooks/useAllKpas"
 import { mapKpasResourcePercent } from "../../mappers/kpa.data.mapper";
 import { aggregateContributorsByKpa } from "../../mappers/contribution.data.mapper";
 import HorizontalMultiBarChart from "../charts/HorizontalMultiBarChart";
-
-const formatMillions = (value: number) => {
-  return `$${(value / 1_000_000).toFixed(2)} million dollars`;
-};
+import { Currency } from "@/features/currency/models/Currency";
 
 interface KpaSectionProps {
   countryId?: number;
+  currency?: Currency;
 }
 
-export default function KpaSection({ countryId }: KpaSectionProps){
+export default function KpaSection({ countryId, currency }: KpaSectionProps){
   const { data, isLoading, error } = useAllKpasImplementation(countryId);
 
   return (
@@ -51,7 +49,7 @@ export default function KpaSection({ countryId }: KpaSectionProps){
           {data && (
             <HorizontalMultiBarChart
               data={mapKpasResourcePercent(data.kpas, data.resource)}
-              label={`Budget Allocation: ${formatMillions(data.resource)}.`}
+              label={`Budget Allocation: ${currency?.formatMillions(data.resource) ?? Currency.formatPlain(data.resource)}.`}
             />
           )}
         </div>

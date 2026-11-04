@@ -76,11 +76,11 @@ export default function ProgressPublicPage(){
         if (!country) return null;
 
         if (category === "overall") {
-            return <OverallSection countryId={country.id} countryName={country.name} />;
+            return <OverallSection countryId={country.id} countryName={country.name} currency={country.currency} />;
         }
 
         if (category === "kpa") {
-            return <KpaSection countryId={country.id} />;
+            return <KpaSection countryId={country.id} currency={country.currency} />;
         }
 
         if (category === "strategic_output") {
@@ -95,6 +95,7 @@ export default function ProgressPublicPage(){
                 <StrategicOutputSelectedSection
                     strategicOutputId={strategic_output.id}
                     strategicOutputName={strategic_output.name}
+                    currency={country.currency}
                 />
             );
         }
@@ -107,7 +108,7 @@ export default function ProgressPublicPage(){
                     </div>
                 );
             }
-            return <MeasureSelectedSection measureId={measure.id} measureName={measure.name} />;
+            return <MeasureSelectedSection measureId={measure.id} measureName={measure.name} currency={country.currency} />;
         }
 
         return null;

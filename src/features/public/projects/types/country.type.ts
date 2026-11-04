@@ -1,4 +1,7 @@
+import type { Currency } from "@/features/currency/models/Currency";
+
 export interface Country {
     id: number,
-    name: string
+    name: string,
+    currency?: Currency
 }
