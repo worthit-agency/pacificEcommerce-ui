@@ -36,7 +36,7 @@ export default function OverallSection({ countryId, countryName, currency }: Ove
                 </div>
             </div>
 
-            <div className="w-full flex justify-center py-7">
+            <div className="w-full flex justify-center pt-7">
                 <div className="w-full max-w-6xl px-4 sm:px-6 lg:px-8">
                     <h1 className="third-head-label">Resource Allocated</h1>
                     <h3 className="mt-4 sm:mt-6 text-sm sm:text-base leading-relaxed">{`This number consolidates all the funds designated for the projects implementing the ${measuresCount} measures of the ${country} E-commerce Strategy and Roadmap. ${currency ? `The figure is expressed in ${currency.code}.` : "The figure is expressed in the national currency."}`}</h3>
@@ -55,7 +55,7 @@ export default function OverallSection({ countryId, countryName, currency }: Ove
                 </div>
             </div>
 
-            <div className="w-full flex justify-center py-7">
+            <div className="w-full flex justify-center pt-7">
                 <div className="w-full max-w-6xl px-4 sm:px-6 lg:px-8">
                     <h1 className="third-head-label">Implementing agencies’ contribution to implementation</h1>
                     <h3 className="mt-4 sm:mt-6 text-sm sm:text-base leading-relaxed">{`This statistic quantifies, in percentage terms, the contribution made by each agency that implements at least one project under a measure of the ${country} E-commerce Strategy and Roadmap.`}</h3>
@@ -69,7 +69,7 @@ export default function OverallSection({ countryId, countryName, currency }: Ove
                 </div>
             </div>
 
-            <div className="w-full flex justify-center py-7">
+            <div className="w-full flex justify-center pt-7">
                 <div className="w-full max-w-6xl px-4 sm:px-6 lg:px-8">
                     <h1 className="third-head-label">Share of budget provided by donor</h1>
                     <h3 className="mt-4 sm:mt-6 text-sm sm:text-base leading-relaxed">{`This statistic shows, in percentage terms, the contribution made by donor partners to the implementation of at least one project under a measure of the ${country} E-commerce Strategy and Roadmap.`}</h3>

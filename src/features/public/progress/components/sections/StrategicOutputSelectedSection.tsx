@@ -33,7 +33,7 @@ export default function StrategicOutputSelectedSection({ strategicOutputId, stra
 				</div>
 			</div>
 
-			<div className="w-full flex justify-center py-7">
+			<div className="w-full flex justify-center pt-7">
 				<div className="w-5/7">
 					<h1 className="third-head-label">Resource Allocated</h1>
                     <h3 className="mt-6">{`Resources allocated consolidates all the budgets designated for the projects implementing the Measures linked to this Strategic Output.`}</h3>
@@ -54,7 +54,7 @@ export default function StrategicOutputSelectedSection({ strategicOutputId, stra
 				</div>
 			</div>
 
-			<div className="w-full flex justify-center py-7">
+			<div className="w-full flex justify-center pt-7">
 				<div className="w-5/7">
 					<h1 className="third-head-label">Donor partners' contribution to implementation</h1>
                     <h3 className="mt-6">{`This statistic quantifies, in percentage terms, the contribution made by each donor partner to the ${data?.implementation ?? 0}% implemented so far of this Strategic Output.`}</h3>
@@ -68,7 +68,7 @@ export default function StrategicOutputSelectedSection({ strategicOutputId, stra
 				</div>
 			</div>
 
-			<div className="w-full flex justify-center py-7">
+			<div className="w-full flex justify-center pt-7">
 				<div className="w-5/7">
 					<h1 className="third-head-label">Implementing agencies' contribution to implementation</h1>
                     <h3 className="mt-6">{`This statistic quantifies, in percentage terms, the contribution made by each implementing agency to the ${data?.implementation ?? 0}% implemented so far of this Strategic Output.`}</h3>

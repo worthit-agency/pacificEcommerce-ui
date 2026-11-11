@@ -29,7 +29,7 @@ export default function CountrySelectedSection({ countryId, countryName }: Props
 				</div>
 			</div>
 
-			<div className="w-full flex justify-center py-7">
+			<div className="w-full flex justify-center pt-7">
 				<div className="w-5/7">
 					<h1 className="third-head-label">Resource Allocated</h1>
                     <h3 className="mt-6">{`Resources allocated consolidates all the budgets designated for the projects implementing the Key Priority Areas in ${countryName}.`}</h3>
@@ -50,7 +50,7 @@ export default function CountrySelectedSection({ countryId, countryName }: Props
 				</div>
 			</div>
 
-			<div className="w-full flex justify-center py-7">
+			<div className="w-full flex justify-center pt-7">
 				<div className="w-5/7">
 					<h1 className="third-head-label">Beneficiaries</h1>
 					<h3 className="mt-6">The visual representations below indicate which Key Priority Areas have benefitted from implementations in {countryName}.</h3>
@@ -64,7 +64,7 @@ export default function CountrySelectedSection({ countryId, countryName }: Props
 				</div>
 			</div>
 
-			<div className="w-full flex justify-center py-7">
+			<div className="w-full flex justify-center pt-7">
 				<div className="w-5/7">
 					<h1 className="third-head-label">Implementing agencies' contribution to implementation</h1>
 					<h3 className="mt-6">This statistic quantifies, in percentage terms, the contribution made by each agency that implements at least one project in {countryName}.</h3>
@@ -78,7 +78,7 @@ export default function CountrySelectedSection({ countryId, countryName }: Props
 				</div>
 			</div>
 
-			<div className="w-full flex justify-center py-7">
+			<div className="w-full flex justify-center pt-7">
 				<div className="w-5/7">
 					<h1 className="third-head-label">Donor partners' contribution to implementation</h1>
 					<h3 className="mt-6">This statistic quantifies, in percentage terms, the contribution made by each donor partner to the implementation of the Key Priority Areas in {countryName}.</h3>
