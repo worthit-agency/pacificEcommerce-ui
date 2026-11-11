@@ -1,4 +1,6 @@
 import axios, { AxiosError, type InternalAxiosRequestConfig } from "axios";
+import { handleUnauthorized } from "@/features/auth/utils/logout";
+import { toast } from "sonner";
 
 
 // API Response Types
@@ -24,7 +26,7 @@ export interface BusinessErrorResponse {
 
 // Create axios instance
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000/api/v1",
+  baseURL: import.meta.env.VITE_API_BASE_URL,
   headers: {
     "Content-Type": "application/json",
     "Accept": "application/json",
@@ -52,10 +54,22 @@ apiClient.interceptors.response.use(
     return response;
   },
   (error: AxiosError<ValidationErrorResponse | BusinessErrorResponse>) => {
-    // Handle 401 Unauthorized - Redirect to login
+    // Handle 401 Unauthorized - Token expired or invalid
     if (error.response?.status === 401) {
-      localStorage.removeItem("auth_token");
-      window.location.href = "/login";
+      const requestUrl = error.config?.url || "";
+      
+      // Don't redirect if we're already trying to login or register
+      if (!requestUrl.includes("/auth/login") && !requestUrl.includes("/auth/register")) {
+        // Show user-friendly notification
+        toast.error("Session Expired", {
+          description: "Your session has expired. Please log in again.",
+          duration: 4000,
+        });
+        
+        // Clear auth state - PrivateRoute will handle redirect automatically
+        handleUnauthorized();
+      }
+      
       return Promise.reject(error);
     }
 

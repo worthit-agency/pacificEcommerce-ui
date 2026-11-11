@@ -1,184 +1,270 @@
-import { 
-    LayoutDashboard, 
-    Settings, 
-    Briefcase, 
-    Users, 
-    FileBarChart,
-    Building2,
-    Flag,
-    Globe,
-    FolderKanban,
-    Link as LinkIcon,
-    Wallet,
-    FileText,
-    ChevronDown
-} from "lucide-react";
+import { LayoutDashboard, Settings, Briefcase, Users, ChevronDown, ShieldCheck } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
+import { useAuthStore } from "@/features/auth/store/authStore";
+import { SCOPES } from "@/features/auth/utils/permissions";
 
 interface SidebarProps {
-    isOpen: boolean;
+  isOpen: boolean;
+  /** When true, the sidebar collapses to w-0 on all screen sizes (no mini-sidebar). */
+  collapseToZero?: boolean;
 }
 
 type MenuItem = {
+  title: string;
+  icon: React.ComponentType<{ className?: string }>;
+  path?: string;
+  requiredScopes?: string[];
+  requiredAllScopes?: string[];
+  requiredRoles?: string[];
+  children?: {
     title: string;
-    icon: any;
-    path?: string;
-    children?: { title: string; path: string; icon?: any }[];
+    path: string;
+    icon?: React.ComponentType<{ className?: string }>;
+    requiredScopes?: string[];
+    requiredAllScopes?: string[];
+    requiredRoles?: string[];
+    hideForAdmin?: boolean;
+  }[];
 };
 
+
 const menuItems: MenuItem[] = [
-    {
+  {
     title: "Dashboard",
     icon: LayoutDashboard,
     children: [
-        { title: "Admin Dashboard", path: "/", icon: LinkIcon },
-        { title: "Project Dashboard", path: "/dashboard", icon: LinkIcon },
-        { title: "Country Dashboard", path: "/country-kpa", icon: LinkIcon },
+      { title: "Admin Dashboard", path: "/app/admin-dashboard", requiredRoles: ["admin"] },
+      {
+        title: "Country Dashboard",
+        path: "/app/country-kpa",
+        requiredRoles: ["admin", "country-manager"],
+      },
+      {
+        title: "Project Dashboard", 
+        path: "/app/dashboard",
+        requiredAllScopes: [SCOPES.PROJECTS_READ, SCOPES.PROJECTS_WEIGHT],
+        hideForAdmin: true,
+      },
+      {
+        title: "Manage Users",
+        path: "/app/country-dashboard-share",
+        requiredRoles: ["country-manager"],
+        hideForAdmin: true,
+      },
     ],
-    },
-    {
+  },
+  {
     title: "Configuration",
     icon: Settings,
     children: [
-        { title: "Agencies", path: "/config/agencies", icon: Building2 },
-        { title: "Countries", path: "/config/countries", icon: Globe },
-        { title: "Indicator Types", path: "/config/indicator-types", icon: LinkIcon },
-        { title: "KPAs", path: "/config/kpas", icon: Building2 },
-        { title: "Program States", path: "/config/program-states", icon: LinkIcon },
-        { title: "Project States", path: "/config/project-states", icon: LinkIcon },
-        { title: "SDGs", path: "/config/sdgs", icon: Flag },
-
+      { title: "Countries", path: "/app/config/countries", requiredScopes: [SCOPES.COUNTRIES_READ] },
+      { title: "Indicator Types", path: "/app/config/indicator-types", requiredScopes: [SCOPES.INDICATOR_TYPES_READ] },
+      { title: "KPAs", path: "/app/config/kpas", requiredScopes: [SCOPES.KPAS_READ] },
+      { title: "Program Status", path: "/app/config/program-states", requiredScopes: [SCOPES.PROGRAM_STATES_READ] },
+      { title: "Project Status", path: "/app/config/project-states", requiredScopes: [SCOPES.PROJECT_STATES_READ] },
+      { title: "SDGs", path: "/app/config/sdgs", requiredScopes: [SCOPES.SDGS_READ] },
     ],
-    },
-    {
+  },
+  {
     title: "Programs & Projects",
     icon: Briefcase,
     children: [
-        { title: "Programs", path: "/programs", icon: FolderKanban },
-        { title: "Projects", path: "/projects", icon: FolderKanban },
+      { title: "Programs", path: "/app/programs", requiredScopes: [SCOPES.PROGRAMS_READ] },
+      { title: "Projects", path: "/app/projects", requiredScopes: [SCOPES.PROJECTS_READ] },
+      { 
+        title: "Countries", 
+        path: "/app/countries", 
+        requiredRoles: ["project-manager"],
+        hideForAdmin: true 
+      },
     ],
-},
-    {
+  },
+  {
     title: "Resources",
     icon: Users,
     children: [
-        { title: "Donors", path: "/resources/donors", icon: Wallet },
-        { title: "Beneficiaries", path: "/resources/beneficiaries", icon: Users },
-    //   { title: "Contacts", path: "/resources/contacts", icon: Contact },
+      {
+        title: "Donors",
+        path: "/app/resources/donors",
+        requiredRoles: ["admin", "country-manager"],
+      },
+      { title: "Beneficiaries", path: "/app/resources/beneficiaries", requiredScopes: [SCOPES.BENEFICIARIES_READ] },
+      { title: "Implementing Agencies", path: "/app/resources/agencies", requiredScopes: [SCOPES.AGENCIES_READ] },
     ],
-    },
-    {
-    title: "Reports",
-    icon: FileBarChart,
+  },
+  // Country Access menu removed per new UI structure (manage users moved under Users)
+  {
+    title: "Administration",
+    icon: ShieldCheck,
     children: [
-        { title: "Performance", path: "/reports/performance", icon: FileText },
-        { title: "Budget Analysis", path: "/reports/budget", icon: FileText },
-        { title: "Impact Report", path: "/reports/impact", icon: FileText },
+      { title: "Unverified Email Users", path: "/app/admin/users/unverified", requiredScopes: [SCOPES.USERS_READ] },
+      { title: "Pending Approvals", path: "/app/admin/users", requiredScopes: [SCOPES.USERS_READ] },
+      { title: "User Management", path: "/app/admin/users/active", requiredScopes: [SCOPES.USERS_READ] },
+      { title: "Admin Management", path: "/app/admin/users/admins", requiredScopes: [SCOPES.USERS_WRITE] },
+      { title: "Roles & Permissions", path: "/app/admin/roles-permissions", requiredScopes: [SCOPES.ROLES_READ, SCOPES.ROLES_WRITE] },
     ],
-    },
+  },
 ];
 
-export function Sidebar({ isOpen }: SidebarProps) {
-    const location = useLocation();
-    const [expandedItems, setExpandedItems] = useState<string[]>(["Configuration", "Programs & Projects"]);
 
-    const toggleExpand = (title: string) => {
+export function Sidebar({ isOpen, collapseToZero = false }: SidebarProps) {
+  const location = useLocation();
+  const [expandedItems, setExpandedItems] = useState<string[]>(["Configuration"]);
+  const user = useAuthStore((state) => state.user);
+  const hasScope = useAuthStore((state) => state.hasScope);
+  const isAdmin = (user?.roles ?? []).some((role) => role.name === "admin");
+
+  const isRouteActive = (targetPath: string) => {
+    return (
+      location.pathname === targetPath ||
+      location.pathname.startsWith(`${targetPath}/`)
+    );
+  };
+
+  const toggleExpand = (title: string) => {
     setExpandedItems((prev) =>
-        prev.includes(title)
+      prev.includes(title)
         ? prev.filter((t) => t !== title)
         : [...prev, title]
     );
-    };
+  };
 
-    return (
+  const filterMenuItem = (item: MenuItem): MenuItem | null => {
+    if (isAdmin && item.title === "Programs & Projects") {
+      return null;
+    }
+
+    if (item.children) {
+      const filteredChildren = item.children.filter((child) => {
+        if (isAdmin && child.hideForAdmin) {
+          return false;
+        }
+
+        if (child.requiredRoles?.length) {
+          const userRoles = (user?.roles ?? []).map((role) => role.name);
+          return child.requiredRoles.some((role) => userRoles.includes(role));
+        }
+
+        if (child.requiredAllScopes?.length) {
+          return child.requiredAllScopes.every((scope) => hasScope(scope));
+        }
+
+        if (child.requiredScopes?.length) {
+          return child.requiredScopes.some((scope) => hasScope(scope));
+        }
+        return true;
+      });
+
+      if (filteredChildren.length === 0) return null;
+      return { ...item, children: filteredChildren };
+    }
+
+    if (item.requiredAllScopes?.length) {
+      return item.requiredAllScopes.every((scope) => hasScope(scope)) ? item : null;
+    }
+
+    if (item.requiredScopes?.length) {
+      return item.requiredScopes.some((scope) => hasScope(scope)) ? item : null;
+    }
+
+    return item;
+  };
+
+  const filteredMenuItems = menuItems
+    .map(filterMenuItem)
+    .filter((item): item is MenuItem => item !== null);
+
+  return (
     <aside
-        className={cn(
-        "fixed left-0 top-16 bottom-0 z-40 bg-white border-r border-gray-200 transition-all duration-300 ease-in-out overflow-y-auto",
-        isOpen ? "w-64" : "w-0 lg:w-20"
-        )}
+      className={cn(
+        "fixed left-0 top-20 bottom-0 z-40 transition-all duration-300 overflow-y-auto",
+        "bg-white border-r",
+        isOpen ? "w-64" : collapseToZero ? "w-0" : "w-0 lg:w-20"
+      )}
+      style={{ borderColor: "var(--color-border)" }}
     >
-        <div className="py-4 flex flex-col gap-1">
-        {menuItems.map((item) => {
-            const isActive = item.path === location.pathname || item.children?.some(child => child.path === location.pathname);
-            const isExpanded = expandedItems.includes(item.title);
-            const Icon = item.icon;
+      <div className="pt-6 pb-4 flex flex-col gap-1">
+        {filteredMenuItems.map((item) => {
+          const isActive =
+            (item.path ? isRouteActive(item.path) : false) ||
+            item.children?.some((child) => isRouteActive(child.path));
 
-            return (
+          const isExpanded = expandedItems.includes(item.title);
+          const Icon = item.icon;
+
+          return (
             <div key={item.title} className="px-3">
-                {item.children ? (
-                <>
-                    <button
-                    onClick={() => isOpen && toggleExpand(item.title)}
-                    className={cn(
-                        "w-full flex items-center justify-between p-2.5 rounded-lg transition-colors group",
-                        isActive ? "bg-emerald-50 text-emerald-700" : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                    )}
-                    title={!isOpen ? item.title : undefined}
-                    >
-                    <div className="flex items-center gap-3">
-                        <Icon className={cn("w-5 h-5 shrink-0", isActive ? "text-emerald-600" : "text-gray-500 group-hover:text-gray-700")} />
-                        <span className={cn("font-medium text-sm transition-opacity duration-200", isOpen ? "opacity-100" : "opacity-0 hidden lg:block")}>
-                        {item.title}
-                        </span>
-                    </div>
-                    {isOpen && (
-                        <ChevronDown
-                        className={cn(
-                            "w-4 h-4 transition-transform duration-200",
-                            isExpanded ? "transform rotate-180" : ""
-                        )}
-                        />
-                    )}
-                    </button>
 
-                    {/* Submenu */}
-                    <div
-                    className={cn(
-                        "overflow-hidden transition-all duration-300 ease-in-out space-y-0.5",
-                        isExpanded && isOpen ? "max-h-[500px] mt-1 opacity-100" : "max-h-0 opacity-0"
-                    )}
-                    >
-                    {item.children.map((child) => {
-                        const isChildActive = location.pathname === child.path;
-                        return (
-                        <Link
-                            key={child.path}
-                            to={child.path}
-                            className={cn(
-                            "flex items-center gap-3 pl-10 pr-3 py-2 rounded-lg text-sm transition-colors",
-                            isChildActive
-                                ? "text-emerald-700 font-medium bg-emerald-50/50"
-                                : "text-gray-500 hover:text-gray-900 hover:bg-gray-50"
-                            )}
-                        >
-                          {/* <div className={cn("w-1.5 h-1.5 rounded-full", isChildActive ? "bg-emerald-600" : "bg-gray-300")} /> */}
-                            <span className="truncate">{child.title}</span>
-                        </Link>
-                        );
-                    })}
-                    </div>
-                </>
-                ) : (
-                <Link
-                    to={item.path!}
-                    className={cn(
-                    "flex items-center gap-3 p-2.5 rounded-lg transition-colors group",
-                    isActive ? "bg-emerald-50 text-emerald-700" : "text-gray-600 hover:bg-gray-50 hover:text-gray-900"
-                    )}
-                    title={!isOpen ? item.title : undefined}
-                >
-                    <Icon className={cn("w-5 h-5 shrink-0", isActive ? "text-emerald-600" : "text-gray-500 group-hover:text-gray-700")} />
-                    <span className={cn("font-medium text-sm transition-opacity duration-200", isOpen ? "opacity-100" : "opacity-0 hidden lg:block")}>
-                    {item.title}
-                    </span>
-                </Link>
+              {/* PARENT ITEM */}
+              <button
+                onClick={() => isOpen && toggleExpand(item.title)}
+                className={cn(
+                  "w-full flex items-center justify-between p-2.5 rounded-xl transition-all",
+                  isActive ? "font-medium" : "hover:bg-(--color-muted)"
                 )}
+                style={{
+                  color: isActive
+                    ? "var(--color-secondary)": "",
+                  backgroundColor: isActive
+                    ? "color-mix(in oklch, var(--color-primary) 12%, white)"
+                    : "transparent",
+                }}
+              >
+                <div className="flex items-center gap-3">
+                  <Icon className="w-5 h-5 shrink-0" />
+                  <span
+                    className={cn(
+                      "text-sm transition-opacity duration-200",
+                      isOpen ? "opacity-100" : "opacity-0 hidden lg:block"
+                    )}
+                  >
+                    {item.title}
+                  </span>
+                </div>
+
+                {item.children && isOpen && (
+                  <ChevronDown
+                    className={cn(
+                      "w-4 h-4 transition-transform",
+                      isExpanded ? "rotate-180" : ""
+                    )}
+                  />
+                )}
+              </button>
+              {item.children && (
+                <div
+                  className={cn(
+                    "overflow-hidden transition-all duration-300 space-y-1",
+                    isExpanded && isOpen ? "max-h-[500px] mt-1 opacity-100" : "max-h-0 opacity-0"
+                  )}
+                >
+                  {item.children.map((child) => {
+                    const isChildActive = isRouteActive(child.path);
+
+                    return (
+                      <Link
+                        key={child.path}
+                        to={child.path}
+                        className="flex items-center pl-10 pr-3 py-2 rounded-lg text-sm transition-all"
+                        style={{
+                          color: isChildActive? "var(--color-secondary)":"",
+                          backgroundColor: isChildActive ? "color-mix(in oklch, var(--color-primary) 8%, white)" : "transparent",
+                        }}
+                      >
+                        <span className="truncate">
+                          {child.title}
+                        </span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              )}
             </div>
-            );
+          );
         })}
-        </div>
+      </div>
     </aside>
-    );
+  );
 }

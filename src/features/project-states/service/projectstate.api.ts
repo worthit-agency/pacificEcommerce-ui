@@ -3,8 +3,8 @@ import { mapProjectState, mapProjectStates } from "../mappers/projectstate.mappe
 import type { ProjectState, ProjectStateDTO } from "../types/projectstate.types";
 import { toast } from "sonner";
 
-export async function getProjectStatesPaginated(page: number, perPage: number) {
-  const { data } = await apiClient.get(`/project-states?page=${page}&per_page=${perPage}`);
+export async function getProjectStatesPaginated(page: number, perPage: number, search: string) {
+  const { data } = await apiClient.get(`/project-states?search=${encodeURIComponent(search)}&page=${page}&per_page=${perPage}`);
   return {
     project_states: mapProjectStates(data.data.project_states),
     pagination: {
@@ -84,5 +84,15 @@ export async function fetchProjectStatesForSelector(params: { query: string, pag
   return {
     items: data.project_states,
     hasMore: data.pagination.current_page < data.pagination.last_page
+  }
+}
+
+export async function deleteProjectState(id: number): Promise<void> {
+  try {
+    await apiClient.delete(`/project-states/${id}`);
+    return;
+  } catch (error: any) {
+    // Let callers handle user-facing notifications; rethrow for caller handling
+    throw error;
   }
 }

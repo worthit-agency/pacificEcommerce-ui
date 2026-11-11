@@ -3,15 +3,19 @@ import { mapIndicators, mapIndicator } from "../mappers/indicator.mapper";
 import type { CreateIndicatorDTO, Indicator, UpdateIndicatorDTO } from "../types/indicatorTypes";
 import { toast } from "sonner";
 
-export async function getIndicatorsByMeasureId(id_measure: number) {
-  const { data } = await apiClient.get(`/measures-indicators/${id_measure}`);
-  return mapIndicators(data.data.indicators);
+export async function getIndicatorsByMeasureId(id_measure: number, page: number = 1, perPage: number = 20) {
+  const { data } = await apiClient.get(`/measures-indicators/${id_measure}?page=${page}&per_page=${perPage}`);
+
+  return {
+    indicators: mapIndicators(data.data.indicators),
+    pagination: data.data.pagination
+  };
 }
 
 
 export async function createIndicator(dto: CreateIndicatorDTO): Promise<Indicator>{
   try{
-    const payload = { name: dto.name, target: dto.target, type_id: dto.type_id, measure_id: dto.measure_id };
+    const payload = { name: dto.name, target: dto.target, type_id: dto.type_id, measure_id: dto.measure_id, actual_value: dto.actual_value ?? 0 };
     const { data } = await apiClient.post("/indicators", payload);
 
     toast.success(data.message);
@@ -32,7 +36,7 @@ export async function createIndicator(dto: CreateIndicatorDTO): Promise<Indicato
 
 export async function updateIndicator(id: number, dto: UpdateIndicatorDTO): Promise<Indicator>{
   try{
-    const payload = { name: dto.name, target: dto.target, type_id: dto.type_id, measure_id: dto.measure_id};
+    const payload = { name: dto.name, target: dto.target, type_id: dto.type_id, measure_id: dto.measure_id, actual_value: dto.actual_value ?? 0};
     const { data } = await apiClient.put(`/indicators/${id}`, payload);
 
     toast.success(data.message);
@@ -68,4 +72,8 @@ export function fetchIndicatorForSelect(measureId: number, excludedIds: number[]
     };
 
   }
+}
+
+export async function deleteIndicator(id: number): Promise<void> {
+  await apiClient.delete(`/indicators/${id}`);
 }

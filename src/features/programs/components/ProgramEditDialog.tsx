@@ -11,6 +11,11 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { Loader2, Upload, X, Check } from "lucide-react";
+import { CanAny } from "@/features/auth/components/Can";
+import { CannotAccess } from "@/features/auth/components/CannotAccess";
+import { useHasAnyScope } from "@/features/auth/hooks/useHasScope";
+import { SCOPES } from "@/features/auth/utils/permissions";
+import { toast } from "sonner";
 import { useUpdateProgram } from "../api/programQueries";
 import { useSdgs } from "@/features/sdgs/api/sdgQueries";
 import { useProgramStates } from "@/features/program-states/api/programStateQueries";
@@ -31,6 +36,7 @@ export function ProgramEditDialog({
   open,
   onOpenChange,
 }: ProgramEditDialogProps) {
+  const canWrite = useHasAnyScope([SCOPES.PROGRAMS_WRITE, SCOPES.PROGRAMS_UPDATE]);
   const updateMutation = useUpdateProgram();
   const { data: sdgs } = useSdgs();
   const { data: programStates } = useProgramStates();
@@ -48,15 +54,16 @@ export function ProgramEditDialog({
   } = useForm<ProgramUpdateFormData>({
     resolver: zodResolver(programUpdateSchema),
   });
-  // Set default values when program changes
+  // Set default values when the program changes or the dialog is (re)opened.
+  // Closing clears the SDG selection, so reopening the same program must reload it.
   useEffect(() => {
-    if (program) {
+    if (program && open) {
       reset({
         name: program.name,
         description: program.description,
         program_url: program.program_url || "",
         contact: {
-          id: program.contact.id,  // ID del contacto existente
+          id: program.contact.id,
           first_name: program.contact.first_name,
           last_name: program.contact.last_name,
           title: program.contact.title,
@@ -69,7 +76,7 @@ export function ProgramEditDialog({
       setSelectedSdgs(program.sdgs?.map((sdg) => sdg.id) || []);
       setPreviewUrl(null);
     }
-  }, [program, reset]);
+  }, [program, open, reset]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -101,6 +108,11 @@ export function ProgramEditDialog({
   const onSubmit = async (data: ProgramUpdateFormData) => {
     if (!program) return;
 
+    if (!canWrite) {
+      toast.error("Insufficient permissions to edit programs");
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       await updateMutation.mutateAsync({
@@ -112,7 +124,7 @@ export function ProgramEditDialog({
           program_url: data.program_url || undefined,
           program_state_id: data.program_state_id,
           contact: {
-            id: data.contact.id,  // ID del contacto existente
+            id: data.contact.id,
             first_name: data.contact.first_name,
             last_name: data.contact.last_name,
             title: data.contact.title,
@@ -156,7 +168,16 @@ export function ProgramEditDialog({
           </DialogDescription>
         </DialogHeader>
 
-        <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+        <CanAny
+          scopes={[SCOPES.PROGRAMS_WRITE, SCOPES.PROGRAMS_UPDATE]}
+          fallback={
+            <CannotAccess 
+              message="Edit Program Restricted"
+              description="You don't have permission to edit programs. Contact your administrator to request access."
+            />
+          }
+        >
+          <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
           {/* 1. Program Name */}
           <div className="space-y-2">
             <label htmlFor="name" className="text-sm font-medium text-gray-700 block">
@@ -342,14 +363,18 @@ export function ProgramEditDialog({
             )}
           </div>
 
-          {/* 7. Contact Information */}
-          <div className="space-y-4">
-            <h3 className="text-sm font-semibold text-gray-900 border-b pb-2">
-              Contact Information
-            </h3>
+          {/* 7. Contact */}
+          <div className="space-y-4 rounded-lg border border-gray-200 p-4">
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-gray-700 block">
+                Contact <span className="text-red-500">*</span>
+              </label>
+              <p className="text-xs text-gray-500">Edit the contact information for this program</p>
+            </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              {/* First Name */}
+            <input type="hidden" {...register("contact.id", { valueAsNumber: true })} />
+
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div className="space-y-2">
                 <label htmlFor="contact.first_name" className="text-sm font-medium text-gray-700 block">
                   First Name <span className="text-red-500">*</span>
@@ -358,7 +383,6 @@ export function ProgramEditDialog({
                   id="contact.first_name"
                   type="text"
                   {...register("contact.first_name")}
-                  placeholder="John"
                   className="w-full h-10 px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
                   aria-invalid={errors.contact?.first_name ? "true" : "false"}
                 />
@@ -367,7 +391,6 @@ export function ProgramEditDialog({
                 )}
               </div>
 
-              {/* Last Name */}
               <div className="space-y-2">
                 <label htmlFor="contact.last_name" className="text-sm font-medium text-gray-700 block">
                   Last Name <span className="text-red-500">*</span>
@@ -376,7 +399,6 @@ export function ProgramEditDialog({
                   id="contact.last_name"
                   type="text"
                   {...register("contact.last_name")}
-                  placeholder="Doe"
                   className="w-full h-10 px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
                   aria-invalid={errors.contact?.last_name ? "true" : "false"}
                 />
@@ -384,28 +406,23 @@ export function ProgramEditDialog({
                   <p className="text-sm text-red-600">{errors.contact.last_name.message}</p>
                 )}
               </div>
-            </div>
 
-            {/* Title */}
-            <div className="space-y-2">
-              <label htmlFor="contact.title" className="text-sm font-medium text-gray-700 block">
-                Title/Position <span className="text-red-500">*</span>
-              </label>
-              <input
-                id="contact.title"
-                type="text"
-                {...register("contact.title")}
-                placeholder="Project Director"
-                className="w-full h-10 px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
-                aria-invalid={errors.contact?.title ? "true" : "false"}
-              />
-              {errors.contact?.title && (
-                <p className="text-sm text-red-600">{errors.contact.title.message}</p>
-              )}
-            </div>
+              <div className="space-y-2">
+                <label htmlFor="contact.title" className="text-sm font-medium text-gray-700 block">
+                  Title <span className="text-red-500">*</span>
+                </label>
+                <input
+                  id="contact.title"
+                  type="text"
+                  {...register("contact.title")}
+                  className="w-full h-10 px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
+                  aria-invalid={errors.contact?.title ? "true" : "false"}
+                />
+                {errors.contact?.title && (
+                  <p className="text-sm text-red-600">{errors.contact.title.message}</p>
+                )}
+              </div>
 
-            <div className="grid grid-cols-2 gap-4">
-              {/* Email */}
               <div className="space-y-2">
                 <label htmlFor="contact.email" className="text-sm font-medium text-gray-700 block">
                   Email <span className="text-red-500">*</span>
@@ -414,7 +431,6 @@ export function ProgramEditDialog({
                   id="contact.email"
                   type="email"
                   {...register("contact.email")}
-                  placeholder="john.doe@org.com"
                   className="w-full h-10 px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
                   aria-invalid={errors.contact?.email ? "true" : "false"}
                 />
@@ -423,16 +439,14 @@ export function ProgramEditDialog({
                 )}
               </div>
 
-              {/* Phone */}
-              <div className="space-y-2">
+              <div className="space-y-2 sm:col-span-2">
                 <label htmlFor="contact.phone" className="text-sm font-medium text-gray-700 block">
                   Phone (Optional)
                 </label>
                 <input
                   id="contact.phone"
-                  type="tel"
+                  type="text"
                   {...register("contact.phone")}
-                  placeholder="+1234567890"
                   className="w-full h-10 px-3 py-2 border border-gray-300 rounded-md focus:ring-2 focus:ring-sky-500 focus:border-transparent transition-all"
                   aria-invalid={errors.contact?.phone ? "true" : "false"}
                 />
@@ -462,6 +476,7 @@ export function ProgramEditDialog({
             </Button>
           </DialogFooter>
         </form>
+        </CanAny>
       </DialogContent>
     </Dialog>
   );

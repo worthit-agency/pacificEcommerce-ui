@@ -1,7 +1,8 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
-import { programService } from "./programService";
-import type { ProgramCreateInput, ProgramUpdateInput } from "../types/program.types";
+import { programService, assignmentService, inviteProgramService } from "./programService";
+import type { ProgramCreateInput, ProgramUpdateInput, Program } from "../types/program.types";
 import { toast } from "sonner";
+import { useAuthStore } from "@/features/auth/store/authStore";
 
 interface ApiError {
   response?: {
@@ -14,25 +15,114 @@ interface ApiError {
   };
 }
 
+// The assignments endpoint is not paginated, so asking for "everything" is a single page
+export const ALL_PROGRAMS_PER_PAGE = 1000;
+
 export const programKeys = {
   all: ["programs"] as const,
   lists: () => [...programKeys.all, "list"] as const,
   detail: (id: number) => [...programKeys.all, "detail", id] as const,
+  byCountry: (countryId: number, page: number, perPage: number, search: string) =>
+    [...programKeys.all, "by-country", countryId, page, perPage, search] as const,
 };
 
-export function usePrograms() {
+export const assignmentKeys = {
+  all: ["program-assignments"] as const,
+  byCountryUserRole: (id: number) =>
+    [...assignmentKeys.all, "by-role", id] as const,
+};
+
+export const inviteKeys = {
+  all: ["program-invites"] as const,
+  byOwnerAssignment: (id: number) => [...inviteKeys.all, "owner", id] as const,
+  received: (userRoleId: number) => [...inviteKeys.all, "received", userRoleId] as const,
+  candidates: (id: number, page: number, perPage: number, search: string) =>
+    [...inviteKeys.all, "candidates", id, page, perPage, search] as const,
+};
+
+export function useProgramsPaginated(
+  page: number,
+  perPage: number,
+  enabled = true,
+  contextKey: string = "global"
+) {
   return useQuery({
-    queryKey: programKeys.lists(),
-    queryFn: programService.getAll,
-    staleTime: 5 * 60 * 1000, // 5 minutes
+    queryKey: [...programKeys.lists(), page, perPage, contextKey],
+    queryFn: () => programService.getPaginated(page, perPage),
+    staleTime: 5 * 60 * 1000,
+    enabled,
   });
 }
 
-export function useProgramsPaginated(page: number, perPage: number) {
-  return useQuery({
-    queryKey: [...programKeys.lists(), page, perPage],
-    queryFn: () => programService.getPaginated(page, perPage),
+export function useMyPrograms(page: number, perPage: number, enabled = true) {
+  const { hasCountryScope, countryUserRoleId } = useAuthStore();
+  const contextKey = hasCountryScope ? `country:${countryUserRoleId}` : "admin";
+
+  const query = useProgramsPaginated(page, perPage, enabled, contextKey);
+  const programs: Program[] = query.data?.programs ?? [];
+  const pagination = query.data?.pagination;
+
+  return {
+    programs,
+    pagination,
+    isLoading: query.isLoading,
+    error: query.error,
+    isAdmin: !hasCountryScope,
+  };
+}
+
+// Programs assigned to the logged-in country user role (program_country_user_roles endpoint)
+export function useMyAssignedPrograms(page: number, perPage: number, enabled = true) {
+  const countryUserRoleId = useAuthStore((state) => state.countryUserRoleId);
+
+  const query = useQuery({
+    queryKey: [...assignmentKeys.byCountryUserRole(countryUserRoleId), "programs", page, perPage],
+    queryFn: () => assignmentService.getByCountryUserRolePath(countryUserRoleId, page, perPage),
     staleTime: 5 * 60 * 1000,
+    enabled: enabled && countryUserRoleId > 0,
+  });
+
+  const programs: Program[] = (query.data?.assignments ?? []).map((assignment) => assignment.program);
+
+  return {
+    programs,
+    pagination: query.data?.pagination,
+    isLoading: query.isLoading,
+    error: query.error,
+  };
+}
+
+// Programs shared with the logged-in user (invites received), from invite_programs/program-country-user-roles
+export function useMySharedPrograms(enabled = true) {
+  const userRoleId = useAuthStore((state) => state.user?.country_user_role?.user_role_id ?? 0);
+
+  const query = useQuery({
+    queryKey: inviteKeys.received(userRoleId),
+    queryFn: () => inviteProgramService.getSharedPrograms(userRoleId),
+    staleTime: 60 * 1000,
+    enabled: enabled && userRoleId > 0,
+  });
+
+  const programs: Program[] = query.data ?? [];
+
+  return {
+    programs,
+    isLoading: query.isLoading,
+    error: query.error,
+  };
+}
+
+export function useProgramsByCountry(
+  countryId: number,
+  page: number,
+  perPage: number,
+  search: string = ""
+) {
+  return useQuery({
+    queryKey: programKeys.byCountry(countryId, page, perPage, search),
+    queryFn: () => programService.getPaginatedByCountry(countryId, page, perPage, search),
+    enabled: countryId > 0,
+    staleTime: 30 * 1000,
   });
 }
 
@@ -44,18 +134,110 @@ export function useProgram(id: number) {
   });
 }
 
+export function useProgramAssignments(
+  countryUserRoleId: number,
+  page = 1,
+  perPage = 10
+) {
+  return useQuery({
+    queryKey: [
+      ...assignmentKeys.byCountryUserRole(countryUserRoleId),
+      page,
+      perPage,
+    ],
+    queryFn: () =>
+      assignmentService.getByCountryUserRole(countryUserRoleId, page, perPage),
+    staleTime: 5 * 60 * 1000,
+    enabled: countryUserRoleId > 0, 
+  });
+}
+
+export function useInviteCandidates(
+  ownerAssignmentId: number,
+  page = 1,
+  perPage = 10,
+  search = "",
+  enabled = true
+) {
+  return useQuery({
+    queryKey: inviteKeys.candidates(ownerAssignmentId, page, perPage, search),
+    queryFn: () =>
+      inviteProgramService.getCandidates({
+        programCountryUserRoleId: ownerAssignmentId,
+        page,
+        perPage,
+        search,
+      }),
+    staleTime: 60 * 1000,
+    enabled: enabled && ownerAssignmentId > 0,
+  });
+}
+
+export function useProgramInvitesByOwner(ownerAssignmentId: number, enabled = true) {
+  return useQuery({
+    queryKey: inviteKeys.byOwnerAssignment(ownerAssignmentId),
+    queryFn: () =>
+      inviteProgramService.getByOwnerAssignment({
+        programCountryUserRoleId: ownerAssignmentId,
+      }),
+    staleTime: 30 * 1000,
+    enabled: enabled && ownerAssignmentId > 0,
+  });
+}
+
+export function useCreateProgramInvite(ownerAssignmentId: number) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (invitedUserRoleId: number) =>
+      inviteProgramService.create({
+        program_country_user_role_id: ownerAssignmentId,
+        invited_user_role_id: invitedUserRoleId,
+      }),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: inviteKeys.byOwnerAssignment(ownerAssignmentId) });
+      queryClient.invalidateQueries({ queryKey: inviteKeys.all });
+      toast.success("Invitation created successfully");
+    },
+    onError: (error: unknown) => {
+      const apiError = error as ApiError;
+      const errorMessage = apiError.response?.data?.message ?? "Failed to create invitation";
+      toast.error("Error creating invitation", { description: errorMessage });
+    },
+  });
+}
+
+export function useCancelProgramInvite(ownerAssignmentId: number) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (inviteId: number) => inviteProgramService.delete(inviteId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: inviteKeys.byOwnerAssignment(ownerAssignmentId) });
+      queryClient.invalidateQueries({ queryKey: inviteKeys.all });
+      toast.success("Invitation cancelled successfully");
+    },
+    onError: (error: unknown) => {
+      const apiError = error as ApiError;
+      const errorMessage = apiError.response?.data?.message ?? "Failed to cancel invitation";
+      toast.error("Error cancelling invitation", { description: errorMessage });
+    },
+  });
+}
+
 export function useCreateProgram() {
   const queryClient = useQueryClient();
 
   return useMutation({
-    mutationFn: (input: ProgramCreateInput) => programService.create(input),
+    mutationFn: async (input: ProgramCreateInput) => programService.create(input),
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: programKeys.lists() });
-      toast.success("Programa creado exitosamente");
+      queryClient.invalidateQueries({ queryKey: assignmentKeys.all });
+      toast.success("Program created successfully");
     },
     onError: (error: unknown) => {
       const apiError = error as ApiError;
-      let errorMessage = "Error al crear el programa";
+      let errorMessage = "Failed to create program";
       
       // Check for validation errors (422) with specific field messages
       if (apiError.response?.data?.errors) {
@@ -69,7 +251,7 @@ export function useCreateProgram() {
         errorMessage = apiError.response.data.message;
       }
       
-      toast.error("Error al crear programa", {
+      toast.error("Error creating program", {
         description: errorMessage,
       });
     },
@@ -85,12 +267,13 @@ export function useUpdateProgram() {
     onSuccess: (_, variables) => {
       queryClient.invalidateQueries({ queryKey: programKeys.lists() });
       queryClient.invalidateQueries({ queryKey: programKeys.detail(variables.id) });
-      toast.success("Programa actualizado exitosamente");
+      queryClient.invalidateQueries({ queryKey: assignmentKeys.all });
+      toast.success("Program updated successfully");
     },
     onError: (error: unknown) => {
       const apiError = error as ApiError;
       
-      let errorMessage = "Error al actualizar el programa";
+      let errorMessage = "Failed to update program";
       
       // Check for validation errors (422) with specific field messages
       if (apiError.response?.data?.errors) {
@@ -104,9 +287,27 @@ export function useUpdateProgram() {
         errorMessage = apiError.response.data.message;
       }
       
-      toast.error("Error al actualizar programa", {
+      toast.error("Error updating program", {
         description: errorMessage,
       });
+    },
+  });
+}
+
+export function useDeleteProgram() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: (id: number) => programService.delete(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: programKeys.lists() });
+      queryClient.invalidateQueries({ queryKey: assignmentKeys.all });
+      toast.success("Program deleted successfully");
+    },
+    onError: (error: unknown) => {
+      const apiError = error as ApiError;
+      const errorMessage = apiError.response?.data?.message ?? "Failed to delete program";
+      toast.error("Error deleting program", { description: errorMessage });
     },
   });
 }

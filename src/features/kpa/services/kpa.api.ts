@@ -1,10 +1,10 @@
 import { apiClient } from "@/shared/lib/axios";
 import { mapKpa, mapKpas, mapKpasProject } from "../mappers/kpa.mapper";
-import type { CreateKpaDto, Kpa, UpdateKpaDto } from "../types/KpaType";
+import type { CreateKpaDto, Kpa, KpaProject, UpdateKpaDto } from "../types/KpaType";
 import { toast } from "sonner";
 
-export async function getKpasPaginated(page: number, perPage: number){
-    const { data } = await apiClient.get(`/kpas?page=${page}&per_page=${perPage}`);
+export async function getKpasPaginated(page: number, perPage: number, search: string) {
+    const { data } = await apiClient.get(`/kpas?page=${page}&per_page=${perPage}&search=${encodeURIComponent(search)}`);
 
     return {
         kpas: mapKpas(data.data.kpas),
@@ -19,7 +19,7 @@ export async function getKpasPaginated(page: number, perPage: number){
 
 export async function createKpa(dto: CreateKpaDto): Promise<Kpa>{
     try{
-        const payload = { name: dto.name, implementation: dto.implementation };
+        const payload = { name: dto.name };
         const { data } = await apiClient.post("/kpas", payload);
 
         toast.success(data.message);
@@ -41,7 +41,7 @@ export async function createKpa(dto: CreateKpaDto): Promise<Kpa>{
 
 export async function updateKpa(id: number, dto: UpdateKpaDto): Promise<Kpa>{
     try{
-        const payload = { name: dto.name, implementation: dto.implementation };
+    const payload = { name: dto.name };
         const { data } = await apiClient.put(`kpas/${id}`, payload);
 
         toast.success(data.message);
@@ -61,8 +61,8 @@ export async function updateKpa(id: number, dto: UpdateKpaDto): Promise<Kpa>{
   }
 }
 
-export async function fetchSearchKpas(search: string, page: number){
-  const { data } = await apiClient.get(`/kpas?search=${encodeURIComponent(search)}&page=${page}&per_page=${5}`);
+export async function fetchSearchKpas(search: string, page: number, limit: number){
+  const { data } = await apiClient.get(`/kpas?search=${encodeURIComponent(search)}&page=${page}&per_page=${limit}`);
   return {
     kpas: mapKpasProject(data.data.kpas),
     pagination: {
@@ -74,12 +74,16 @@ export async function fetchSearchKpas(search: string, page: number){
   }
 }
 
-export async function fetchKpasForSelect(params: { query: string; page: number; limit: number; }) : Promise<{ items: Kpa[]; hasMore: boolean}>{
-  const { query, page } = params;
-  const res = await fetchSearchKpas(query, page);
+export async function fetchKpasForSelect(params: { query: string; page: number; limit: number; }) : Promise<{ items: KpaProject[]; hasMore: boolean}>{
+  const { query, page, limit } = params;
+  const res = await fetchSearchKpas(query, page, limit);
 
   return {
     items: res.kpas,
     hasMore: res.pagination.current_page < res.pagination.last_page,
   };
+}
+
+export async function deleteKpa(id: number): Promise<void> {
+  await apiClient.delete(`/kpas/${id}`);
 }

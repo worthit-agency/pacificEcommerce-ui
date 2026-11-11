@@ -23,6 +23,8 @@ const countrySchema = z.object({
     ),
 });
 
+type CountryFormValues = z.infer<typeof countrySchema>;
+
 interface Props {
   open: boolean;
   country?: Country | null;
@@ -32,7 +34,7 @@ interface Props {
 }
 
 export default function CreateCountryModal({ open, country, onClose, onSubmit, currencies }: Props) {
-  const form = useForm<CreateCountryDTO>({
+  const form = useForm<CountryFormValues>({
     resolver: zodResolver(countrySchema),
     defaultValues: {
       name: "",
@@ -63,10 +65,14 @@ export default function CreateCountryModal({ open, country, onClose, onSubmit, c
     }
   }, [open, country, reset]);
 
-  const submitHandler = (data: CreateCountryDTO) => {
-    data.currency.code = data.currency.code.toUpperCase();
+  const submitHandler = (data: CountryFormValues) => {
+    const dto: CreateCountryDTO = {
+      ...data,
+      currency: { ...data.currency, code: data.currency.code.toUpperCase() },
+      active: false,
+    };
 
-    onSubmit(data);
+    onSubmit(dto);
     reset();
     onClose();
   };
@@ -98,21 +104,9 @@ export default function CreateCountryModal({ open, country, onClose, onSubmit, c
           {/* CURRENCY */}
           <div className="flex flex-col space-y-1">
             <Label className="text-gray-700">CURRENCY</Label>
-
-            <Controller
-              control={control}
-              name="currency"
-              render={({ field }) => (
-                <CurrencyComboboxCreateable
-                  options={currencies}
-                  value={field?.value}
-                  onChange={(v) =>
-                    field.onChange(
-                      typeof v === "string"
-                        ? { code: v }
-                        : { id: v?.id, code: v?.code } 
-                    )
-                  }
+            <Controller control={control} name="currency" render={({ field }) => (
+                <CurrencyComboboxCreateable options={currencies} value={field?.value}
+                  onChange={(v) => field.onChange(typeof v === "string" ? { code: v } : { id: v?.id, code: v?.code }  ) }
                 />
               )}
             />
@@ -124,22 +118,14 @@ export default function CreateCountryModal({ open, country, onClose, onSubmit, c
             )}
           </div>
 
-          {/* BOTONES */}
           <div className="mt-6 flex justify-end gap-3">
-            <Button
-              type="button"
-              variant="outline"
-              onClick={onClose}
-              className="btn-primary"
-            >
+            <Button type="button" variant="outline" onClick={onClose} className="btn-primary" >
               Cancel
             </Button>
-
             <Button type="submit" className="btn-secondary">
               {isEditing ? "Update" : "Create"}
             </Button>
           </div>
-
         </form>
       </DialogContent>
     </Dialog>

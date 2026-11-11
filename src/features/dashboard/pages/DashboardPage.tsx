@@ -1,7 +1,35 @@
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Activity, DollarSign, Users, Briefcase } from "lucide-react";
+import { useNavigate } from "react-router-dom";
+import { useEffect } from "react";
+import { useAuthStore } from "@/features/auth/store/authStore";
 
 export function DashboardPage() {
+  const navigate = useNavigate();
+  const user = useAuthStore((state) => state.user);
+  const isAdmin = (user?.roles ?? []).some((role) => role.name === "admin");
+  const isCountryManager = (user?.roles ?? []).some((role) => role.name === "country-manager");
+
+  useEffect(() => {
+    if (isAdmin) {
+      navigate("/app/admin-dashboard", { replace: true });
+      return;
+    }
+
+    if (isCountryManager) {
+      navigate("/app/country-kpa", { replace: true });
+      return;
+    }
+
+    navigate("/app/dashboard", { replace: true });
+  }, [isAdmin, isCountryManager, navigate]);
+
+  if (isAdmin) {
+    return null;
+  }
+
+  return null;
+
   return (
     <div className="space-y-6">
       <div>

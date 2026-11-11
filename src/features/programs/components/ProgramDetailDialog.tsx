@@ -6,6 +6,7 @@ import {
 } from "@/components/ui/dialog";
 import { X, Mail, Phone, Globe, Calendar } from "lucide-react";
 import type { Program } from "../types/program.types";
+import { formatCurrency } from "@/utils/formatCurrency";
 
 interface ProgramDetailDialogProps {
   program: Program | null;
@@ -24,6 +25,9 @@ export function ProgramDetailDialog({
     ? `${import.meta.env.VITE_API_BASE_URL?.replace('/api/v1', '')}/storage/${program.banner_img}`
     : null;
 
+  const currencyCode = program.country_user_roles?.[0]?.country?.currency_code ?? "";
+  const budget = program.program_summary?.budget ?? 0;
+
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-[800px] max-h-[90vh] overflow-y-auto">
@@ -37,13 +41,35 @@ export function ProgramDetailDialog({
                 <span className="px-3 py-1 text-xs rounded-full bg-sky-100 text-sky-700 font-medium">
                   {program.program_state.name}
                 </span>
-                <span className="text-sm text-gray-500">ID: {program.id}</span>
               </div>
             </div>
           </div>
         </DialogHeader>
 
         <div className="space-y-6 mt-4">
+          {/* Country */}
+          <div className="space-y-2">
+            <h3 className="text-sm font-semibold text-gray-900 uppercase tracking-wide">
+              Country
+            </h3>
+            {program.country_user_roles && program.country_user_roles.length > 0 ? (
+              <div className="flex flex-wrap gap-2">
+                {program.country_user_roles
+                  .map((cur) => cur.country?.name)
+                  .filter((name): name is string => Boolean(name))
+                  .map((name) => (
+                    <span
+                      key={name}
+                      className="px-3 py-1 text-xs rounded-full bg-gray-100 text-gray-700 font-medium"
+                    >
+                      {name}
+                    </span>
+                  ))}
+              </div>
+            ) : (
+              <p className="text-sm text-gray-500">N/A</p>
+            )}
+          </div>
           {/* Banner Image */}
           {bannerUrl && (
             <div className="rounded-lg overflow-hidden border border-gray-200 bg-gray-100">
@@ -119,6 +145,50 @@ export function ProgramDetailDialog({
               )}
             </div>
           </div>
+
+          {/* Summary */}
+          {program.program_summary && (
+            <div className="space-y-4">
+              <div className="grid gap-4 md:grid-cols-3">
+                <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">Budget</div>
+                  <div className="mt-2 text-lg font-bold text-gray-900">
+                    {formatCurrency(budget, currencyCode)}
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">Donors</div>
+                  <div className="mt-2 space-y-1">
+                    {program.program_summary.donors.length > 0 ? (
+                      program.program_summary.donors.map((donor) => (
+                        <div key={donor.id} className="text-sm text-gray-700">
+                          {donor.name}
+                        </div>
+                      ))
+                    ) : (
+                      <div className="text-sm text-gray-500">N/A</div>
+                    )}
+                  </div>
+                </div>
+
+                <div className="rounded-lg border border-gray-200 bg-gray-50 p-4">
+                  <div className="text-xs font-semibold uppercase tracking-wide text-gray-500">Implementing Agencies</div>
+                  <div className="mt-2 space-y-1">
+                    {program.program_summary.implementing_agencies.length > 0 ? (
+                      program.program_summary.implementing_agencies.map((agency) => (
+                        <div key={agency.id} className="text-sm text-gray-700">
+                          {agency.name}
+                        </div>
+                      ))
+                    ) : (
+                      <div className="text-sm text-gray-500">N/A</div>
+                    )}
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
 
           {/* SDGs */}
           {program.sdgs && program.sdgs.length > 0 && (

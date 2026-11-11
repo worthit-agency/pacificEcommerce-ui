@@ -1,11 +1,16 @@
 import { useState } from "react";
 import { Search, Plus, Loader2, FolderKanban } from "lucide-react";
+import { useNavigate } from "react-router-dom";
 import { Button } from "@/components/ui/button";
-import { useProgramsPaginated } from "../api/programQueries";
+import { useMyAssignedPrograms, useMyPrograms, useDeleteProgram } from "../api/programQueries";
 import { ProgramTableRow } from "../components/ProgramTableRow";
 import { ProgramCreateDialog } from "../components/ProgramCreateDialog";
 import { ProgramEditDialog } from "../components/ProgramEditDialog";
 import { ProgramDetailDialog } from "../components/ProgramDetailDialog";
+import { DeleteProgramDialog } from "../components/DeleteProgramDialog";
+import { Can } from "@/features/auth/components/Can";
+import { SCOPES } from "@/features/auth/utils/permissions";
+import { useAuthStore } from "@/features/auth/store/authStore";
 import {
   DataTable,
   DataTableHeader,
@@ -18,18 +23,40 @@ import { useTableSort } from "@/shared/hooks/useTableSort";
 import type { Program } from "../types/program.types";
 
 export function ProgramsPage() {
+  const navigate = useNavigate();
+  const { hasCountryScope } = useAuthStore();
+  const user = useAuthStore((s) => s.user);
+  const countryUserRoles = user?.country_user_roles?.length
+    ? user.country_user_roles
+    : user?.country_user_role
+      ? [user.country_user_role]
+      : [];
+  const isCountryActive = countryUserRoles.length
+    ? countryUserRoles.every((cur) => cur.country?.active)
+    : true;
+  const activeCountryIds = new Set(
+    countryUserRoles
+      .filter((cur) => cur.country?.active)
+      .map((cur) => cur.country!.id)
+  );
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [perPage] = useState(10);
   const [isCreateDialogOpen, setIsCreateDialogOpen] = useState(false);
   const [isEditDialogOpen, setIsEditDialogOpen] = useState(false);
   const [isDetailDialogOpen, setIsDetailDialogOpen] = useState(false);
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [selectedProgram, setSelectedProgram] = useState<Program | null>(null);
 
-  const { data, isLoading, error } = useProgramsPaginated(currentPage, perPage);
+  // Project manager lists the programs assigned to them; country manager (and admin) list through /programs
+  const isProjectManager = (user?.roles ?? []).some((role) => role.name === "project-manager");
+  const defaultPrograms = useMyPrograms(currentPage, perPage, !isProjectManager);
+  const assignedPrograms = useMyAssignedPrograms(currentPage, perPage, isProjectManager);
+  const { programs, pagination, isLoading, error } = isProjectManager ? assignedPrograms : defaultPrograms;
+  const deleteProgramMutation = useDeleteProgram();
 
   // Filter data by search term
-  const filteredData = (data?.programs || []).filter((program) =>
+  const filteredData = programs.filter((program) =>
     program.name.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
@@ -52,6 +79,22 @@ export function ProgramsPage() {
   const handleEdit = (program: Program) => {
     setSelectedProgram(program);
     setIsEditDialogOpen(true);
+  };
+
+  const handleDelete = (program: Program) => {
+    setSelectedProgram(program);
+    setIsDeleteDialogOpen(true);
+  };
+
+  const handleConfirmDelete = async () => {
+    if (!selectedProgram) return;
+    await deleteProgramMutation.mutateAsync(selectedProgram.id);
+    setIsDeleteDialogOpen(false);
+    setSelectedProgram(null);
+  };
+
+  const handleInvite = (program: Program) => {
+    navigate(`/app/programs/${program.id}/invite`);
   };
 
   if (isLoading) {
@@ -85,14 +128,22 @@ export function ProgramsPage() {
         <div>
           <h1 className="page-title">Programs</h1>
           <p className="text-gray-500 mt-2">
-            Manage programs with contacts, SDGs and states
+            Manage programs with contacts, donors, agencies and budgets
           </p>
         </div>
 
-        <Button onClick={() => setIsCreateDialogOpen(true)} size="lg" className="btn-secondary" >
-          <Plus className="w-5 h-5 mr-2" />
-          Create Program
-        </Button>
+        <Can scope={SCOPES.PROGRAMS_WRITE}>
+          {isCountryActive && (
+            <Button
+              onClick={() => setIsCreateDialogOpen(true)}
+              size="lg"
+              className="btn-secondary"
+            >
+              <Plus className="w-5 h-5 mr-2" />
+              Create Program
+            </Button>
+          )}
+        </Can>
       </div>
 
       <div className="relative max-w-md">
@@ -115,15 +166,19 @@ export function ProgramsPage() {
                 >
                   Program Info
                 </DataTableHead>
+                <DataTableHead>Country</DataTableHead>
                 <DataTableHead>Contact</DataTableHead>
-                <DataTableHead>State</DataTableHead>
-                <DataTableHead>SDGs</DataTableHead>
+                <DataTableHead>Donors</DataTableHead>
+                <DataTableHead>Implementing Agencies</DataTableHead>
+                <DataTableHead>Budget</DataTableHead>
                 <DataTableHead>Actions</DataTableHead>
               </tr>
             </DataTableHeader>
             <DataTableBody>
               {sortedData.map((program, index) => {
-                const rowIndex = (data.pagination.current_page - 1) * data.pagination.per_page + index + 1;
+                const rowIndex = pagination
+                  ? (pagination.current_page - 1) * pagination.per_page + index + 1
+                  : index + 1;
                 return (
                   <ProgramTableRow
                     key={program.id}
@@ -131,18 +186,28 @@ export function ProgramsPage() {
                     index={rowIndex}
                     onView={handleView}
                     onEdit={handleEdit}
+                    onDelete={handleDelete}
+                    onInvite={handleInvite}
+                    canInvite={hasCountryScope}
+                    isCountryActive={
+                      program.country_user_roles?.some(
+                        (cur) =>
+                          cur.country?.active === true ||
+                          (cur.country ? activeCountryIds.has(cur.country.id) : false)
+                      ) ?? false
+                    }
                   />
                 );
               })}
             </DataTableBody>
           </DataTable>
           
-          {data && (
+          {pagination && (
             <TablePagination
-              currentPage={data.pagination.current_page}
-              totalPages={data.pagination.last_page}
-              totalItems={data.pagination.total}
-              itemsPerPage={data.pagination.per_page}
+              currentPage={pagination.current_page}
+              totalPages={pagination.last_page}
+              totalItems={pagination.total}
+              itemsPerPage={pagination.per_page}
               onPageChange={setCurrentPage}
             />
           )}
@@ -157,10 +222,14 @@ export function ProgramsPage() {
               : "Get started by creating your first program"
           }
           action={
-            <Button onClick={() => setIsCreateDialogOpen(true)} className="btn-secondary">
-              <Plus className="w-4 h-4 mr-2" />
-              Create Program
-            </Button>
+            <Can scope={SCOPES.PROGRAMS_WRITE}>
+              {isCountryActive && (
+                <Button onClick={() => setIsCreateDialogOpen(true)} className="btn-secondary">
+                  <Plus className="w-4 h-4 mr-2" />
+                  Create Program
+                </Button>
+              )}
+            </Can>
           }
         />
       )}
@@ -180,6 +249,15 @@ export function ProgramsPage() {
         open={isDetailDialogOpen}
         onOpenChange={setIsDetailDialogOpen}
       />
+      {selectedProgram && (
+        <DeleteProgramDialog
+          program={selectedProgram}
+          open={isDeleteDialogOpen}
+          onOpenChange={setIsDeleteDialogOpen}
+          onConfirm={handleConfirmDelete}
+          isLoading={deleteProgramMutation.isPending}
+        />
+      )}
     </div>
   );
 }

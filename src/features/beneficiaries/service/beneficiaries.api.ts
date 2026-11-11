@@ -3,9 +3,9 @@ import { mapBeneficiaries, mapBeneficiary } from "../mappers/beneficiaries.mappe
 import type { Beneficiary, BeneficiaryDTO } from "../types/beneficiaries.types";
 import { toast } from "sonner";
 
-export async function getBeneficiariesPaginated(page: number, perPage: number) {
+export async function getBeneficiariesPaginated(page: number, perPage: number, search: string): Promise<{ beneficiaries: Beneficiary[]; pagination: { current_page: number; last_page: number; per_page: number; total: number; }; }> {
 
-  const { data } = await apiClient.get(`/beneficiaries?page=${page}&per_page=${perPage}`);
+  const { data } = await apiClient.get(`/beneficiaries?page=${page}&per_page=${perPage}&search=${encodeURIComponent(search)}`);
   
   return {
     beneficiaries: mapBeneficiaries(data.data.beneficiaries),
@@ -43,6 +43,11 @@ export async function updateBeneficiary(id: number, dto: BeneficiaryDTO): Promis
   }
 }
 
+export async function deleteBeneficiary(id: number): Promise<{ success: boolean; message: string; data: unknown[] }> {
+  const { data } = await apiClient.delete(`/beneficiaries/${id}`);
+  return data;
+}
+
 
 function showErrors(error: any){
     const status = error.response?.status;
@@ -55,8 +60,8 @@ function showErrors(error: any){
     }
 }
 
-export async function fetchSearchBeneficiaries(search: string, page: number){
-  const { data } = await apiClient.get(`/beneficiaries?search=${encodeURIComponent(search)}&page=${page}&per_page=${5}`);
+export async function fetchSearchBeneficiaries(search: string, page: number, limit: number){
+  const { data } = await apiClient.get(`/beneficiaries?search=${encodeURIComponent(search)}&page=${page}&per_page=${limit}`);
   return {
     beneficiaries: mapBeneficiaries(data.data.beneficiaries),
     pagination: {
@@ -72,7 +77,7 @@ export async function fetchSearchBeneficiaries(search: string, page: number){
 
 export async function fetchBeneficiariesForSelector(params: { query: string; page: number; limit: number; }){
   const { query, page, limit } = params;
-  const data = await fetchSearchBeneficiaries(query, page);
+  const data = await fetchSearchBeneficiaries(query, page, limit);
 
   return {
     items: mapBeneficiaries(data.beneficiaries),

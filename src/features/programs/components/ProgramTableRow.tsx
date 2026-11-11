@@ -1,16 +1,31 @@
-import { ChartNoAxesCombined, Eye, FolderKey, SquarePen, Trash2 } from "lucide-react";
+import { Eye, SquarePen, Trash2, UserPlus } from "lucide-react";
 import type { Program } from "../types/program.types";
 import { DataTableRow, DataTableCell } from "@/shared/components/table";
-import { toast } from "sonner";
+import { Can, CanAny } from "@/features/auth/components/Can";
+import { SCOPES } from "@/features/auth/utils/permissions";
+import { formatCurrency } from "@/utils/formatCurrency";
 
 interface ProgramTableRowProps {
   program: Program;
   index: number;
   onEdit: (program: Program) => void;
   onView: (program: Program) => void;
+  onDelete?: (program: Program) => void;
+  onInvite?: (program: Program) => void;
+  canInvite?: boolean;
+  isCountryActive?: boolean;
 }
 
-export function ProgramTableRow({ program, index, onEdit, onView }: ProgramTableRowProps) {
+export function ProgramTableRow({
+  program,
+  index,
+  onEdit,
+  onView,
+  onDelete,
+  onInvite,
+  canInvite = false,
+  isCountryActive = true,
+}: ProgramTableRowProps) {
   const bannerUrl = program.banner_img
     ? `${import.meta.env.VITE_API_BASE_URL?.replace('/api/v1', '')}/storage/${program.banner_img}`
     : null;
@@ -27,9 +42,43 @@ export function ProgramTableRow({ program, index, onEdit, onView }: ProgramTable
 
   const handleDelete = (e: React.MouseEvent) => {
     e.stopPropagation();
-    toast.info("Manage projects", {
-      description: "Manage projects feature is not yet implemented in the backend",
-    });
+    onDelete?.(program);
+  };
+
+  const handleInvite = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    onInvite?.(program);
+  };
+
+  const donors = program.program_summary?.donors ?? [];
+  const agencies = program.program_summary?.implementing_agencies ?? [];
+  const budget = program.program_summary?.budget ?? 0;
+  const countryAssignments = program.country_user_roles ?? [];
+  const primaryCountry = countryAssignments[0]?.country?.name ?? "-";
+  const extraCountries = countryAssignments.length > 1
+    ? `+${countryAssignments.length - 1} more`
+    : "";
+  const currencyCode = countryAssignments[0]?.country?.currency_code ?? "";
+
+  const renderSummaryList = (items: { id: number; name: string }[]) => {
+    if (items.length === 0) {
+      return <span className="text-xs text-gray-400">-</span>;
+    }
+
+    const visibleItems = items.slice(0, 2);
+
+    return (
+      <div className="space-y-1">
+        {visibleItems.map((item) => (
+          <div key={item.id} className="text-xs font-medium text-gray-900 truncate max-w-[7rem]" title={item.name}>
+            {item.name}
+          </div>
+        ))}
+        {items.length > 2 && (
+          <div className="text-xs text-gray-500">+{items.length - 2} more</div>
+        )}
+      </div>
+    );
   };
 
   return (
@@ -40,7 +89,7 @@ export function ProgramTableRow({ program, index, onEdit, onView }: ProgramTable
       
       <DataTableCell>
         {bannerUrl ? (
-          <div className="w-16 h-16 bg-gray-100 rounded-lg border border-gray-200 flex items-center justify-center overflow-hidden">
+          <div className="w-10 h-10 bg-gray-100 rounded-lg border border-gray-200 flex items-center justify-center overflow-hidden">
             <img
               src={bannerUrl}
               alt={program.name}
@@ -48,59 +97,56 @@ export function ProgramTableRow({ program, index, onEdit, onView }: ProgramTable
             />
           </div>
         ) : (
-          <div className="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
+          <div className="w-10 h-10 bg-gray-100 rounded-lg flex items-center justify-center border border-gray-200">
             <span className="text-xs text-gray-400">No image</span>
           </div>
         )}
       </DataTableCell>
 
       <DataTableCell>
-        <div className="max-w-xs">
-          <div className="font-medium text-gray-900 truncate">{program.name}</div>
-          <div className="text-sm text-gray-500 line-clamp-2 mt-1">
+          <div className="max-w-[9rem]">
+          <div className="font-medium text-gray-900 truncate text-xs">{program.name}</div>
+          <div className="text-xs text-gray-500 line-clamp-2 mt-0.5">
             {program.description}
           </div>
         </div>
       </DataTableCell>
 
       <DataTableCell>
-        <div className="text-sm">
-          <div className="font-medium text-gray-900">
-            {program.contact.first_name} {program.contact.last_name}
-          </div>
-          <div className="text-xs text-gray-500">{program.contact.title}</div>
+        <div className="text-xs">
+          <div className="font-medium text-gray-900 truncate">{primaryCountry}</div>
+          {extraCountries && (
+            <div className="text-xs text-gray-500">{extraCountries}</div>
+          )}
         </div>
       </DataTableCell>
 
       <DataTableCell>
-        <span className="px-2 py-1 text-xs rounded-full bg-sky-100 text-sky-700 font-medium">
-          {program.program_state.name}
+        <div className="text-xs">
+          <div className="font-medium text-gray-900 whitespace-nowrap">
+            {program.contact.first_name} {program.contact.last_name}
+          </div>
+          <div className="text-[11px] text-gray-500">{program.contact.title}</div>
+        </div>
+      </DataTableCell>
+
+      <DataTableCell>
+        {renderSummaryList(donors)}
+      </DataTableCell>
+
+      <DataTableCell>
+        {renderSummaryList(agencies)}
+      </DataTableCell>
+
+      <DataTableCell>
+        <span className="text-xs font-semibold text-gray-900">
+          {formatCurrency(budget, currencyCode)}
         </span>
       </DataTableCell>
 
       <DataTableCell>
-        {program.sdgs && program.sdgs.length > 0 ? (
-          <div className="flex gap-1">
-            {program.sdgs.slice(0, 3).map((sdg) => (
-              <img
-                key={sdg.id}
-                src={`${import.meta.env.VITE_API_BASE_URL?.replace('/api/v1', '')}/storage/${sdg.image}`}
-                alt={sdg.filename}
-                className="w-8 h-8 rounded"
-                title={sdg.filename}
-              />
-            ))}
-            {program.sdgs.length > 3 && (
-              <span className="text-xs text-gray-500">+{program.sdgs.length - 3}</span>
-            )}
-          </div>
-        ) : (
-          <span className="text-xs text-gray-400">-</span>
-        )}
-      </DataTableCell>
-
-      <DataTableCell>
-        <div className="space-x-1">
+        <div className="grid grid-cols-2 gap-1 w-fit">
+          {/* Row 1: View + Invite */}
           <button
             onClick={handleView}
             className="inline-flex hover:cursor-pointer items-center justify-center w-8 h-8 rounded-md text-sky-600 hover:bg-sky-50 transition-colors"
@@ -108,20 +154,48 @@ export function ProgramTableRow({ program, index, onEdit, onView }: ProgramTable
           >
             <Eye className="w-4 h-4" />
           </button>
-          <button
-            onClick={handleEdit}
-            className="btn-edit-table"
-            title="Edit Program"
-          >
-            <SquarePen className="w-4 h-4" />
-          </button>
-          <button
-            onClick={handleDelete}
-            className="btn-delete-table"
-            title="Delete Program (not implemented)"
-          >
-            <Trash2 className="w-4 h-4"/>
-          </button>
+          <Can scope={SCOPES.PROGRAMS_WRITE}>
+            {canInvite && isCountryActive && program.can_edit !== false && onInvite ? (
+              <button
+                onClick={handleInvite}
+                className="inline-flex hover:cursor-pointer items-center justify-center w-8 h-8 rounded-md text-emerald-600 hover:bg-emerald-50 transition-colors"
+                title="Invite Project Manager"
+              >
+                <UserPlus className="w-4 h-4" />
+              </button>
+            ) : (
+              <span className="w-8 h-8" />
+            )}
+          </Can>
+
+          {/* Row 2: Edit + Delete */}
+          {/* programs:update (country manager) edits only; deleting stays with programs:write */}
+          <CanAny scopes={[SCOPES.PROGRAMS_WRITE, SCOPES.PROGRAMS_UPDATE]}>
+            {isCountryActive && program.can_edit !== false ? (
+              <button
+                onClick={handleEdit}
+                className="btn-edit-table"
+                title="Edit Program"
+              >
+                <SquarePen className="w-4 h-4" />
+              </button>
+            ) : (
+              <span className="w-8 h-8" />
+            )}
+          </CanAny>
+          <Can scope={SCOPES.PROGRAMS_WRITE}>
+            {program.can_edit !== false && onDelete && isCountryActive ? (
+              <button
+                onClick={handleDelete}
+                className="btn-delete-table"
+                title="Delete Program"
+              >
+                <Trash2 className="w-4 h-4" />
+              </button>
+            ) : (
+              <span className="w-8 h-8" />
+            )}
+          </Can>
         </div>
       </DataTableCell>
     </DataTableRow>
