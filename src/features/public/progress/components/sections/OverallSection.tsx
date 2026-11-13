@@ -82,6 +82,20 @@ export default function OverallSection({ countryId, countryName, currency }: Ove
                     {data && <HorizontalMultiBarChart data={mapContributionToChartData(data.donors_budget)} label="Share of budget" emptyMessage="No donors have been reported yet." />}
                 </div>
             </div>
+
+            <div className="w-full flex justify-center pt-7">
+                <div className="w-full max-w-6xl px-4 sm:px-6 lg:px-8">
+                    <h1 className="third-head-label">Donor partners’ contribution to implementation</h1>
+                    <h3 className="mt-4 sm:mt-6 text-sm sm:text-base leading-relaxed">{`This graph shows, in percentage terms, the contribution made by donor partners to the implementation of at least one project under a measure of the ${country} E-commerce Strategy and Roadmap.`}</h3>
+                </div>
+            </div>
+            <div className="w-full flex flex-col items-center py-7 justify-center">
+                <div className="w-full max-w-4xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center gap-6 sm:gap-10">
+                    {isLoading && <p>Loading...</p>}
+                    {error && <p>Error loading data</p>}
+                    {data && <HorizontalMultiBarChart data={mapContributionToChartData(data.donors_implementation)} label="Contribution to implementation" emptyMessage="No donors have been reported yet." />}
+                </div>
+            </div>
         </div>
     )
 }
