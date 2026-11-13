@@ -16,6 +16,8 @@ export interface ProgressSelectedData {
   beneficiaries?: BeneficiariesData[] | any[];
   agencies?: ContributionData[];
   donors?: ContributionData[];
+  /** Points of the implementation each donor accounts for: they add up to what donors explain of it */
+  donors_implementation?: ContributionData[];
   /** Share of the budget provided by each donor: adds up to 100 */
   donors_budget?: (ContributionData & { amount: number })[];
 }
