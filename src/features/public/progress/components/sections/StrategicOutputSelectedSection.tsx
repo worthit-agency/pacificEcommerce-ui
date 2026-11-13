@@ -57,7 +57,7 @@ export default function StrategicOutputSelectedSection({ strategicOutputId, stra
 			<div className="w-full flex justify-center pt-7">
 				<div className="w-5/7">
 					<h1 className="third-head-label">Donor partners' contribution to implementation</h1>
-                    <h3 className="mt-6">{`This statistic quantifies, in percentage terms, the contribution made by each donor partner to the ${data?.implementation ?? 0}% implemented so far of this Strategic Output.`}</h3>
+                    <h3 className="mt-6">{`This statistic quantifies, in percentage terms, the share of the ${data?.implementation ?? 0}% implemented so far of this Strategic Output that each donor partner contributed to. The shares of all donor partners add up to 100%.`}</h3>
 				</div>
 			</div>
 			<div className="w-full flex flex-col items-center py-7 justify-center">
@@ -71,7 +71,7 @@ export default function StrategicOutputSelectedSection({ strategicOutputId, stra
 			<div className="w-full flex justify-center pt-7">
 				<div className="w-5/7">
 					<h1 className="third-head-label">Implementing agencies' contribution to implementation</h1>
-                    <h3 className="mt-6">{`This statistic quantifies, in percentage terms, the contribution made by each implementing agency to the ${data?.implementation ?? 0}% implemented so far of this Strategic Output.`}</h3>
+                    <h3 className="mt-6">{`This statistic quantifies, in percentage terms, the share of the ${data?.implementation ?? 0}% implemented so far of this Strategic Output that each implementing agency carried out. The shares of all implementing agencies add up to 100%.`}</h3>
 				</div>
 			</div>
 			<div className="w-full flex flex-col items-center py-7 justify-center">
