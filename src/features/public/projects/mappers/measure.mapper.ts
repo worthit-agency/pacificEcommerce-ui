@@ -3,7 +3,8 @@ import type { Measure } from "../types/measure.type";
 export function mapMeasure(raw: any): Measure {
     return {
         id: raw.id,
-        name: raw.name
+        name: raw.name,
+        numbering: raw.numbering
     }
 }
 

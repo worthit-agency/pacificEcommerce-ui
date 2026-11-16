@@ -108,7 +108,7 @@ export default function ProgressPublicPage(){
                     </div>
                 );
             }
-            return <MeasureSelectedSection measureId={measure.id} measureName={measure.name} currency={country.currency} />;
+            return <MeasureSelectedSection measureId={measure.id} measureName={measure.numbering ? `${measure.numbering}. ${measure.name}` : measure.name} currency={country.currency} />;
         }
 
         return null;
@@ -188,7 +188,7 @@ export default function ProgressPublicPage(){
                                                 onChange={field.onChange}
                                                 placeholder={"Select a Measure"}
                                                 fetchOptions={fetchMeasuresForSelect(strategicOutput ? strategicOutput.id : 0)}
-                                                getOptionLabel={(m) => m.name}
+                                                getOptionLabel={(m) => m.numbering ? `${m.numbering}. ${m.name}` : m.name}
                                                 getOptionKey={(m) => m.id}
                                                 disabled={!strategicOutput}
                                             />

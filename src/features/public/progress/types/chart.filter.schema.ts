@@ -17,6 +17,7 @@ export const filterSchema = z.object({
 
   measure: z.object({
     id: z.number(),
-    name: z.string()
+    name: z.string(),
+    numbering: z.string().optional()
   }).nullable(),
 });
