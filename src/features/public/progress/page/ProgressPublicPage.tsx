@@ -94,7 +94,7 @@ export default function ProgressPublicPage(){
             return (
                 <StrategicOutputSelectedSection
                     strategicOutputId={strategic_output.id}
-                    strategicOutputName={strategic_output.name}
+                    strategicOutputName={strategic_output.numbering ? `${strategic_output.numbering}. ${strategic_output.name}` : strategic_output.name}
                     currency={country.currency}
                 />
             );
@@ -167,7 +167,7 @@ export default function ProgressPublicPage(){
                                                 onChange={field.onChange}
                                                 placeholder={"Select a Strategic Output"}
                                                 fetchOptions={fetchAllStrategicOutputsForSelect(country.id)}
-                                                getOptionLabel={(s) => s.name}
+                                                getOptionLabel={(s) => s.numbering ? `${s.numbering}. ${s.name}` : s.name}
                                                 getOptionKey={(s) => s.id}
                                             />
                                         )}

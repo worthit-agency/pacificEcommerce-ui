@@ -3,7 +3,8 @@ import type { StrategicOutput } from "../types/strategic.output.type";
 export function mapStrategicOutput(raw: any): StrategicOutput {
     return {
         id: raw.id,
-        name: raw.name
+        name: raw.name,
+        numbering: raw.numbering
     }
 }
 

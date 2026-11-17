@@ -12,7 +12,8 @@ export const filterSchema = z.object({
 
   strategic_output: z.object({
     id: z.number(),
-    name: z.string()
+    name: z.string(),
+    numbering: z.string().optional()
   }).nullable(),
 
   measure: z.object({

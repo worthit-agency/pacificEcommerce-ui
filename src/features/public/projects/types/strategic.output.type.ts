@@ -1,4 +1,5 @@
 export interface StrategicOutput{
     id: number,
-    name: string
+    name: string,
+    numbering?: string
 }
