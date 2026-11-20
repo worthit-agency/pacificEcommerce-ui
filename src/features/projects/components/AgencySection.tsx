@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { UseProjectFormReturn } from "../hooks/useProjectForm";
 import { AgencyRow } from "./AgencyRow";
+import { sharesAddUpTo100, sumShares } from "../types/project.schema";
 
 interface Props {
   form: UseProjectFormReturn;
@@ -38,6 +39,12 @@ export function AgencySection({ form, totalAgencies, fetchAgencies }: Props) {
             )}
         </div>
       ))}
+
+      {agenciesFA.fields.length > 0 && (
+        <p className={`text-sm ${sharesAddUpTo100(agencies) ? "text-green-700" : "text-red-600"}`}>
+          Total: {Math.round(sumShares(agencies) * 100) / 100}% (must add up to 100%)
+        </p>
+      )}
 
       {rhf.formState.errors.agencies && (
         <p className="text-sm text-red-600">

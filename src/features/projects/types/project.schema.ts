@@ -1,5 +1,14 @@
 import { z } from "zod";
 
+/** Allowed difference from 100 when adding up the shares (same tolerance as the API). */
+export const SHARE_TOLERANCE = 0.01;
+
+export const sumShares = (items: { contribution: number }[] | undefined) =>
+    (items ?? []).reduce((total, item) => total + (Number(item.contribution) || 0), 0);
+
+export const sharesAddUpTo100 = (items: { contribution: number }[] | undefined) =>
+    Math.round(Math.abs(sumShares(items) - 100) * 1e6) / 1e6 <= SHARE_TOLERANCE;
+
 export const projectSchema = z.object({
     name: z.string().min(3, "The project name must have at least 3 characters").max(255, "The project name must not exceed 255 characters"),
     description: z.string().min(10, "Description must have at least 10 characters").max(2000, "Description must not exceed 2000 characters"),
@@ -40,7 +49,8 @@ export const projectSchema = z.object({
             name: z.string( "A donor is required").min(1),
             contribution: z.number().min(0, "Contribution must be ≥ 0").max(100, "Contribution must be ≤ 100"),
         }, "A donor is required")
-    ).min(1, "At least one donor is required"),
+    ).min(1, "At least one donor is required")
+     .refine((donors) => sharesAddUpTo100(donors), { message: "The donor contributions must add up to 100%." }),
 
     agencies: z.array(
         z.object({
@@ -52,7 +62,8 @@ export const projectSchema = z.object({
             ),
             contribution: z.number().min(0, "Contribution must be ≥ 0").max(100, "Contribution must be ≤ 100"),
         }, "An agency is required")
-    ).min(1, "At least one agency is required"),
+    ).min(1, "At least one agency is required")
+     .refine((agencies) => sharesAddUpTo100(agencies), { message: "The agency contributions must add up to 100%." }),
 
     project_url: z.preprocess(v => v === undefined ? "" : v, z.string()),
     budget: z.preprocess((v) => {   if (v === undefined || v === "" || Number.isNaN(Number(v)))return 0; return Number(v);}, z.number().min(0, "Contribution must be ≥ 0")),
