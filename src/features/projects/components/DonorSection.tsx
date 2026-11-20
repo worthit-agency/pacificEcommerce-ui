@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import type { UseProjectFormReturn } from "../hooks/useProjectForm";
 import { DonorRow } from "./DonorRow";
+import { sharesAddUpTo100, sumShares } from "../types/project.schema";
 
 interface Props {
   form: UseProjectFormReturn;
@@ -33,6 +34,12 @@ export function DonorSection({ form, totalDonors, fetchDonors }: Props) {
             )}
         </div>
       ))}
+
+      {donorsFA.fields.length > 0 && (
+        <p className={`text-sm ${sharesAddUpTo100(donors) ? "text-green-700" : "text-red-600"}`}>
+          Total: {Math.round(sumShares(donors) * 100) / 100}% (must add up to 100%)
+        </p>
+      )}
 
       {rhf.formState.errors.donors && (
         <p className="text-sm text-red-600">
