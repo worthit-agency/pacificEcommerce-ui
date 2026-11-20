@@ -1,7 +1,7 @@
 import useOverall from "../../hooks/useOverall";
 import { HorizontalBarChart } from "../charts/HorizontalBarChart";
 import HorizontalMultiBarChart from "../charts/HorizontalMultiBarChart";
-import { mapContributionToChartData } from "../../mappers/contribution.data.mapper";
+import { mapContributionToChartData, mapDonorImplementationToChartData } from "../../mappers/contribution.data.mapper";
 import { Currency } from "@/features/currency/models/Currency";
 
 interface OverallSectionProps {
@@ -86,14 +86,14 @@ export default function OverallSection({ countryId, countryName, currency }: Ove
             <div className="w-full flex justify-center pt-7">
                 <div className="w-full max-w-6xl px-4 sm:px-6 lg:px-8">
                     <h1 className="third-head-label">Donor partners’ contribution to implementation</h1>
-                    <h3 className="mt-4 sm:mt-6 text-sm sm:text-base leading-relaxed">{`This graph shows, in percentage terms, the contribution made by donor partners to the implementation of at least one project under a measure of the ${country} E-commerce Strategy and Roadmap.`}</h3>
+                    <h3 className="mt-4 sm:mt-6 text-sm sm:text-base leading-relaxed">{`This graph shows, in percentage terms, the contribution made by donor partners to the implementation of at least one project under a measure of the ${country} E-commerce Strategy and Roadmap. Together with the part of the implementation that has no donor, the bars add up to the overall degree of implementation.`}</h3>
                 </div>
             </div>
             <div className="w-full flex flex-col items-center py-7 justify-center">
                 <div className="w-full max-w-4xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center gap-6 sm:gap-10">
                     {isLoading && <p>Loading...</p>}
                     {error && <p>Error loading data</p>}
-                    {data && <HorizontalMultiBarChart data={mapContributionToChartData(data.donors_implementation)} label="Contribution to implementation" emptyMessage="No donors have been reported yet." />}
+                    {data && <HorizontalMultiBarChart data={mapDonorImplementationToChartData(data.donors_implementation, data.implementation)} label="Contribution to implementation" emptyMessage="No donors have been reported yet." />}
                 </div>
             </div>
         </div>
