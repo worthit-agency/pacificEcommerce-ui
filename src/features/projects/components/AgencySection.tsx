@@ -8,11 +8,15 @@ import { sharesAddUpTo100, sumShares } from "../types/project.schema";
 interface Props {
   form: UseProjectFormReturn;
   totalAgencies: number | null;
-  fetchAgencies: (params: any) => Promise<any>;
+  /** Builds the options fetcher of a row, given the agencies the other rows already picked */
+  fetchAgencies: (excludeIds: number[]) => (params: any) => Promise<any>;
 }
 
 export function AgencySection({ form, totalAgencies, fetchAgencies }: Props) {
   const { form: rhf, agenciesFA, agencies, getMaxForAgency, } = form;
+  const excludedByOtherRows = (rowIndex: number): number[] =>
+    (agencies ?? []).filter((_: any, i: number) => i !== rowIndex).map((a: any) => a?.id).filter((id: any): id is number => typeof id === "number" && id > 0);
+
   const hasUnselected = agencies?.some((a: any) => !a?.id);
   const reachedLimit = typeof totalAgencies === "number" && agenciesFA.fields.length >= totalAgencies;
 
@@ -28,7 +32,7 @@ export function AgencySection({ form, totalAgencies, fetchAgencies }: Props) {
             getMaxForContributor={getMaxForAgency}
             setValue={rhf.setValue}
             removeAgency={agenciesFA.remove}
-            fetchAgencies={fetchAgencies}
+            fetchAgencies={fetchAgencies(excludedByOtherRows(index))}
           />
 
           {Array.isArray(rhf.formState.errors.agencies) &&

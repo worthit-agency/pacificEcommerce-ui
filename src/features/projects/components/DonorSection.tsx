@@ -8,11 +8,15 @@ import { sharesAddUpTo100, sumShares } from "../types/project.schema";
 interface Props {
   form: UseProjectFormReturn;
   totalDonors: number | null;
-  fetchDonors: (params: any) => Promise<any>;
+  /** Builds the options fetcher of a row, given the donors the other rows already picked */
+  fetchDonors: (excludeIds: number[]) => (params: any) => Promise<any>;
 }
 
 export function DonorSection({ form, totalDonors, fetchDonors }: Props) {
   const { form: rhf, donorsFA, donors, getMaxForDonor } = form;
+
+  const excludedByOtherRows = (rowIndex: number): number[] =>
+    (donors ?? []).filter((_: any, i: number) => i !== rowIndex).map((d: any) => d?.id).filter((id: any): id is number => typeof id === "number" && id > 0);
 
   const hasUnselected = donors?.some((d: any) => !d?.id);
   const reachedLimit = typeof totalDonors === "number" && donorsFA.fields.length >= totalDonors;
@@ -24,7 +28,7 @@ export function DonorSection({ form, totalDonors, fetchDonors }: Props) {
 
       {donorsFA.fields.map((field, index) => (
         <div key={field.id}>
-          <DonorRow index={index} donor={donors?.[index]} getMaxForDonor={getMaxForDonor} setValue={rhf.setValue} removeDonor={donorsFA.remove} fetchDonors={fetchDonors} />
+          <DonorRow index={index} donor={donors?.[index]} getMaxForDonor={getMaxForDonor} setValue={rhf.setValue} removeDonor={donorsFA.remove} fetchDonors={fetchDonors(excludedByOtherRows(index))} />
 
           {Array.isArray(rhf.formState.errors.donors) &&
             rhf.formState.errors.donors[index]?.id && (

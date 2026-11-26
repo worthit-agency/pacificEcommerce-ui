@@ -171,15 +171,9 @@ export default function ProjectFormView({ mode, programName, form, onSubmit, onI
     }, []);
 
 
-    const fetchDonors = useCallback(
-        fetchDonorsForSelect(form.excludedDonorIds),
-        [form.excludedDonorIds]
-    );
-    
-    const fetchAgencies = useCallback(
-        fetchAgenciesForSelector(form.excludedAgencyIds),
-        [form.excludedAgencyIds]
-    );
+    // Each row builds its own fetcher excluding only what the other rows picked (see DonorSection / AgencySection)
+    const fetchDonors = fetchDonorsForSelect;
+    const fetchAgencies = fetchAgenciesForSelector;
 
     return (
         <div className="page-container">
