@@ -1,7 +1,7 @@
 import useOverall from "../../hooks/useOverall";
 import { HorizontalBarChart } from "../charts/HorizontalBarChart";
 import HorizontalMultiBarChart from "../charts/HorizontalMultiBarChart";
-import { mapContributionToChartData, mapDonorImplementationToChartData } from "../../mappers/contribution.data.mapper";
+import { mapContributionToChartData, mapImplementationToChartData, hasNotApplicable } from "../../mappers/contribution.data.mapper";
 import { Currency } from "@/features/currency/models/Currency";
 
 interface OverallSectionProps {
@@ -16,6 +16,9 @@ export default function OverallSection({ countryId, countryName, currency }: Ove
 
     const measuresCount = data?.name ? parseInt(String(data.name).match(/^(\d+)/)?.[1] ?? "0", 10) : 0;
     const country = countryName ?? "the country";
+
+    const agenciesRows = mapImplementationToChartData(data?.agencies_implementation, data?.implementation);
+    const donorsRows = mapImplementationToChartData(data?.donors_implementation, data?.implementation);
 
     return(
         <div className="w-full flex flex-col justify-center items-center">
@@ -58,14 +61,15 @@ export default function OverallSection({ countryId, countryName, currency }: Ove
             <div className="w-full flex justify-center pt-7">
                 <div className="w-full max-w-6xl px-4 sm:px-6 lg:px-8">
                     <h1 className="third-head-label">Implementing agencies’ contribution to implementation</h1>
-                    <h3 className="mt-4 sm:mt-6 text-sm sm:text-base leading-relaxed">{`This statistic quantifies, in percentage terms, the contribution made by each agency that implements at least one project under a measure of the ${country} E-commerce Strategy and Roadmap.`}</h3>
+                    <h3 className="mt-4 sm:mt-6 text-sm sm:text-base leading-relaxed">{`This statistic quantifies, in percentage terms, the contribution made by each agency that implements at least one project under a measure of the ${country} E-commerce Strategy and Roadmap. The bars add up to the overall degree of implementation.`}</h3>
                 </div>
             </div>
             <div className="w-full flex flex-col items-center py-7 justify-center">
                 <div className="w-full max-w-4xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center gap-6 sm:gap-10">
                     {isLoading && <p>Loading...</p>}
                     {error && <p>Error loading data</p>}
-                    {data && <HorizontalMultiBarChart data={mapContributionToChartData(data.agencies)} label="Contribution percent" emptyMessage="No implementing agencies have been reported yet." />}
+                    {data && <HorizontalMultiBarChart data={agenciesRows} label="Contribution to implementation" emptyMessage="No implementing agencies have been reported yet." />}
+                    {data && hasNotApplicable(agenciesRows) && <p className="w-full text-xs sm:text-sm text-gray-600">* This share of implementation cannot be attributed to any implementing agency as the Measure progressed has a Top-Down indicator, which means that no projects directly implement it.</p>}
                 </div>
             </div>
 
@@ -86,14 +90,15 @@ export default function OverallSection({ countryId, countryName, currency }: Ove
             <div className="w-full flex justify-center pt-7">
                 <div className="w-full max-w-6xl px-4 sm:px-6 lg:px-8">
                     <h1 className="third-head-label">Donor partners’ contribution to implementation</h1>
-                    <h3 className="mt-4 sm:mt-6 text-sm sm:text-base leading-relaxed">{`This graph shows, in percentage terms, the contribution made by donor partners to the implementation of at least one project under a measure of the ${country} E-commerce Strategy and Roadmap. Together with the part of the implementation that has no donor, the bars add up to the overall degree of implementation.`}</h3>
+                    <h3 className="mt-4 sm:mt-6 text-sm sm:text-base leading-relaxed">{`This graph shows, in percentage terms, the contribution made by donor partners to the implementation of at least one project under a measure of the ${country} E-commerce Strategy and Roadmap. The bars add up to the overall degree of implementation.`}</h3>
                 </div>
             </div>
             <div className="w-full flex flex-col items-center py-7 justify-center">
                 <div className="w-full max-w-4xl px-4 sm:px-6 lg:px-8 flex flex-col justify-center items-center gap-6 sm:gap-10">
                     {isLoading && <p>Loading...</p>}
                     {error && <p>Error loading data</p>}
-                    {data && <HorizontalMultiBarChart data={mapDonorImplementationToChartData(data.donors_implementation, data.implementation)} label="Contribution to implementation" emptyMessage="No donors have been reported yet." />}
+                    {data && <HorizontalMultiBarChart data={donorsRows} label="Contribution to implementation" emptyMessage="No donors have been reported yet." />}
+                    {data && hasNotApplicable(donorsRows) && <p className="w-full text-xs sm:text-sm text-gray-600">* This share of implementation cannot be attributed to any donor as the Measure progressed has a Top-Down indicator, which means that no projects directly implement it.</p>}
                 </div>
             </div>
         </div>
