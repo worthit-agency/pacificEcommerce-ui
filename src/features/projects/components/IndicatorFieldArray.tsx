@@ -15,7 +15,9 @@ export function IndicatorFieldArray({ form, fieldArray, measureId, fetchOptions,
   const { watch, setValue, formState } = form;
 
   const indicators = watch("indicators");
-  const excludeIds = indicators?.map((i: any) => i?.id).filter(Boolean) ?? [];
+  // Each row hides what the OTHER rows already picked, never its own selection, so it can be reopened and changed
+  const excludeIdsForRow = (rowIndex: number): number[] =>
+    (indicators ?? []).filter((_: any, i: number) => i !== rowIndex).map((i: any) => i?.id).filter(Boolean);
 
 
 
@@ -36,7 +38,7 @@ export function IndicatorFieldArray({ form, fieldArray, measureId, fetchOptions,
               shouldValidate: true,
               })
               }
-              fetchOptions={fetchOptions(excludeIds)}
+              fetchOptions={fetchOptions(excludeIdsForRow(index))}
 
               getOptionLabel={(i) => i.name ?? ""}
               getOptionKey={(i) => i.id}
