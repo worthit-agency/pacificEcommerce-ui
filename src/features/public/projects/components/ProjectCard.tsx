@@ -16,7 +16,7 @@ export default function ProjectCard({ id, name, description }: ProjectCardProps)
   return (
     <div key={id} className="flex flex-col overflow-hidden rounded-md bg-white shadow-md transition hover:shadow-lg">
       <div className="h-78 w-full overflow-hidden">
-        <img src="https://orchid-alligator-247477.hostingersite.com/wp-content/uploads/2022/04/grid-item-image.png" alt={name} className="h-full w-full object-cover"/>
+        <img src="https://pacificecommerce.org/wp-content/uploads/2022/04/grid-item-image.png" alt={name} className="h-full w-full object-cover"/>
       </div>
       <div className="flex flex-1 flex-col p-5 px-10">
         <Link to={href} className="mb-2 line-clamp-2 text-xl font-bold text-secondary hover:text-primary"> {name}</Link>

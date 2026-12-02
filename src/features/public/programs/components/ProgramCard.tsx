@@ -20,7 +20,7 @@ export default function ProgramCard({ id, name, description }: ProgramCardProps)
     >
       <div className="h-78 w-full overflow-hidden">
         <img
-          src="https://orchid-alligator-247477.hostingersite.com/wp-content/uploads/2022/04/grid-item-image.png"
+          src="https://pacificecommerce.org/wp-content/uploads/2022/04/grid-item-image.png"
           alt={name}
           className="h-full w-full object-cover"
         />
