@@ -43,7 +43,7 @@ export const SCOPES = {
 
   // ===== Pages =====
   PAGES_READ: "pages:read",
-  PAGES_WRITE: "pages:write",
+  PAGES_WRITE: "pages:write", 
 
   // ===== Roles & Permissions =====
   ROLES_READ: "roles",
