@@ -20,7 +20,7 @@ export default function Footer() {
 
         <div>
           <label className="font-bold text-lg block mb-2">Enquiries</label>
-          <a href="mailto:ecommerce@forumsec.org" className="underline text-sm md:text-md" >
+          <a href="mailto:ecommerce@forumsec.org" className="underline text-sm md:text-md wrap-anywhere" >
             ecommerce@forumsec.org
           </a>
         </div>

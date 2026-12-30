@@ -41,6 +41,10 @@ export const SCOPES = {
   USERS_WRITE: "users:write",
   USERS_ALL: "users:*",
 
+  // ===== Pages =====
+  PAGES_READ: "pages:read",
+  PAGES_WRITE: "pages:write",
+
   // ===== Roles & Permissions =====
   ROLES_READ: "roles",
   ROLES_WRITE: "roles:write",

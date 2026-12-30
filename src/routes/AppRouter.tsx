@@ -43,6 +43,9 @@ import InfoCountryKpaPage from "@/features/dashboard/country-dashboard/country-k
 import ProjectDashboardPage from "@/features/dashboard/project-dashboard/pages/ProjectDashboardPage";
 import CountryDashboardSharePage from "@/features/dashboard/country-dashboard/country-dashboard-share/pages/CountryDashboardSharePage";
 import { CountriesPage } from "@/features/country-join-requests/pages/CountriesPage";
+import PublicContentPage from "@/features/public/pages/page/PublicContentPage";
+import PagesListPage from "@/features/pages/pages/PagesListPage";
+import EditPagePage from "@/features/pages/pages/EditPagePage";
 import AdminDashboardPage from "@/features/dashboard/admin-dashboard/pages/AdminDashboardPage";
 
 
@@ -77,7 +80,6 @@ export function AppRouter() {
 
             <Route path="statistics" element={<PlaceholderPage title="Statistics Page" />} />
             <Route path="news" element={<PlaceholderPage title="News Page" />} />
-            <Route path="about" element={<PlaceholderPage title="About Page" />} />
             <Route path="team" element={<PlaceholderPage title="Team Page" />} />
             
             <Route path="login" element={<LoginPage />} />
@@ -86,6 +88,11 @@ export function AppRouter() {
             <Route path="register" element={<RegisterPage />} />
             <Route path="email-verification-pending" element={<EmailVerificationPendingPage />} />
             <Route path="verify-email" element={<VerifyEmailPage />} />
+        </Route>
+
+        {/* Content pages - visible with or without a session */}
+        <Route element={<PublicLayout />}>
+            <Route path="/about" element={<PublicContentPage slug="about" />} />
         </Route>
 
         {/* Protected Routes - Require Authentication */}
@@ -126,6 +133,10 @@ export function AppRouter() {
             <Route path="country-dashboard-share" element={<CountryDashboardSharePage/>} />
             <Route path="countries" element={<CountriesPage />} />
             
+            {/* Content Routes */}
+            <Route path="content/pages" element={<PagesListPage />} />
+            <Route path="content/pages/:id" element={<EditPagePage />} />
+
             {/* Resources Routes */}
             <Route path="resources">
                 <Route path="beneficiaries" element={<BeneficiariesListPage/>} />
