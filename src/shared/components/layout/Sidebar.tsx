@@ -1,4 +1,4 @@
-import { LayoutDashboard, Settings, Briefcase, Users, ChevronDown, ShieldCheck } from "lucide-react";
+import { LayoutDashboard, Settings, Briefcase, Users, ChevronDown, ShieldCheck, FileText } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { useState } from "react";
 import { Link, useLocation } from "react-router-dom";
@@ -92,6 +92,13 @@ const menuItems: MenuItem[] = [
       },
       { title: "Beneficiaries", path: "/app/resources/beneficiaries", requiredScopes: [SCOPES.BENEFICIARIES_READ] },
       { title: "Implementing Agencies", path: "/app/resources/agencies", requiredScopes: [SCOPES.AGENCIES_READ] },
+    ],
+  },
+  {
+    title: "Content",
+    icon: FileText,
+    children: [
+      { title: "Pages", path: "/app/content/pages", requiredScopes: [SCOPES.PAGES_READ] },
     ],
   },
   // Country Access menu removed per new UI structure (manage users moved under Users)
