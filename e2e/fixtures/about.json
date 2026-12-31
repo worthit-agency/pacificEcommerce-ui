@@ -1,0 +1,98 @@
+{
+  "id": 1,
+  "slug": "about",
+  "title": "About",
+  "blocks": [
+    {
+      "type": "hero",
+      "title": "About Us",
+      "subtitle": "<p>The Pacific E-commerce Portal: the go-to place for current information<br />on e-commerce development in the Pacific</p>",
+      "background_image": "pages/2022-04-banner-450.png"
+    },
+    {
+      "type": "rich_text",
+      "heading": "The Portal includes",
+      "heading_level": 1,
+      "html": "<p><b>Development Section:</b> search and find information on development <a href=\"https://pacificecommerce.org/programs/\" rel=\"noopener\">Programs</a> and <a href=\"https://pacificecommerce.org/projects/\" rel=\"noopener\">Projects</a> supporting regional E-commerce priorities. The <a href=\"https://pacificecommerce.org/progress-overallstrategy/\" rel=\"noopener\">Progress</a> section captures and aggregates information from project pages and provides infographics on the implementation of regional E-commerce priorities</p><p><strong>Resources Section:</strong> access <a href=\"https://pacificecommerce.org/toolkit-library/\" rel=\"noopener\">practical toolkits</a> for businesses going online, <a href=\"https://pacificecommerce.org/reports-library/\" rel=\"noopener\">national and regional E-commerce diagnostic reports and strategies</a>, and our <a href=\"https://pacificecommerce.org/training-2/\" rel=\"noopener\">virtual training course on E-commerce for policymakers</a></p><p><strong><a href=\"https://pacificecommerce.org/ecommerce-statistics/\" rel=\"noopener\">Statistics Section:</a></strong> dive into the most comprehensive compendium of E-commerce statistics available for the Pacific region</p><p><strong><a href=\"https://pacificecommerce.org/news/\" rel=\"noopener\">News Section:</a></strong> read updates from partners of the Pacific E-commerce Initiative</p>",
+      "space_after": 40
+    },
+    {
+      "type": "rich_text",
+      "heading": "Why E-commerce in the Pacific",
+      "heading_level": 2,
+      "html": "<p>E-commerce can bring Pacific Island Countries closer to world markets and reduce the investment cost required to start and operate a successful small business. This is why E-commerce was identified as one of the priorities of the <a href=\"https://forumsec.org/growing-pacific-trade\" target=\"_blank\" rel=\"noopener\">Pacific Aid-for-Trade Strategy 2020-2025.</a></p><p>Information on E-commerce development across the Pacific, as well as on available supporting programs, is very difficult to obtain. Businesses across the Pacific that are seeking to move online and governments looking to support E-commerce in the region need data and information to drive decisions on their investments. Our Portal aims to bridge the information gap and provide a comprehensive repository of information on e-commerce in the Pacific</p>",
+      "space_after": 20
+    },
+    {
+      "type": "rich_text",
+      "heading": "Our vision",
+      "heading_level": 2,
+      "html": "<p>Our vision is that a transformative Blue Pacific economy where all businesses and consumers actively engage in domestic and cross-border electronic commerce.</p>",
+      "space_after": 11
+    },
+    {
+      "type": "rich_text",
+      "heading": "The Pacific E-commerce Initiative",
+      "heading_level": 2,
+      "html": "<p>To achieve its vision, the Pacific region has established the <a href=\"https://forumsec.org/pacific-e-commerce-initiative\" target=\"_blank\" rel=\"noopener\">Pacific E-commerce Initiative.</a></p><p>The initiative, coordinated by the Pacific Islands Forum (PIF), brings together Forum Island Countries, international and regional organizations, and donor partners. We focus on the regional dimension of E-commerce, which complements the valuable work being undertaken at country level. By working together, Forum Island Countries can achieve their priorities more cost-effectively achieve priorities which are outside the reach of single companies or Members.</p><p>The initiative started in 2017 with an initial focus on diagnostic work, including the development of eleven national and regional E-commerce Assessments. This work informed the development of a <a href=\"/storage/pages/2022-06-Regional-Ecommerce-Strategy-Roadmap.pdf\" target=\"_blank\" rel=\"noopener\">Pacific Regional E-commerce Strategy and Roadmap</a> which was endorsed by Forum Trade Ministers in August 2021.</p><p>The Pacific E-commerce Committee and its Sub-committees form the core governance mechanism underpinning the Strategy. Inspired by <a href=\"https://etradeforall.org/\" rel=\"noopener\">e-Trade for All</a> Initiative, PIF has also established a Pacific E-commerce Alliance, which will bring together the organisations involved in implementing projects or programs aligned to the Strategy’s measures. PIF is a proud member of the e-Trade for All Initiative.</p>",
+      "space_after": 40
+    },
+    {
+      "type": "rich_text",
+      "heading": "Our Priority Areas and Strategic Outputs",
+      "heading_level": 2,
+      "html": "",
+      "space_after": 0
+    },
+    {
+      "type": "image",
+      "src": "pages/2022-05-PIFS-Table-02-2.png",
+      "alt": null,
+      "lightbox": true,
+      "divider_after": true
+    },
+    {
+      "type": "columns",
+      "columns": [
+        {
+          "heading": "Our Location",
+          "heading_level": 2,
+          "html": "<p><b>Pacific Islands Forum Secretariat</b><br />Ratu Sukuna Road<br />Suva, Fiji</p>",
+          "image": null,
+          "image_alt": null
+        },
+        {
+          "heading": "Enquiries",
+          "heading_level": 2,
+          "html": "<p><a href=\"mailto:ecommerce&#64;forumsec.org\" rel=\"noopener\">ecommerce&#64;forumsec.org</a></p>",
+          "image": null,
+          "image_alt": null
+        }
+      ]
+    },
+    {
+      "type": "columns",
+      "columns": [
+        {
+          "heading": "Funded By",
+          "heading_level": 3,
+          "html": "",
+          "image": "pages/2022-07-aa-logo.png",
+          "image_alt": null
+        },
+        {
+          "heading": "Managed By",
+          "heading_level": 3,
+          "html": "",
+          "image": "pages/2022-05-PIF-Logo.png",
+          "image_alt": "PIF-Logo"
+        }
+      ]
+    }
+  ],
+  "seo_title": "About - Pacific Ecommerce Initiative",
+  "seo_description": "The Initiative, led by PIF, aims for a thriving Blue Pacific economy with widespread participation in domestic and international e-commerce.",
+  "og_image": "pages/2022-05-PIFS-Table-02-2.png",
+  "status": "published",
+  "updated_at": "2026-12-30T00:00:00Z"
+}

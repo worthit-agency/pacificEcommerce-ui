@@ -26,7 +26,7 @@ El sistema consume servicios REST desde el backend, gestiona autenticación, per
 
 ## Requisitos
 
-- Node.js **18+**
+- Node.js **22.22+** o **24.15+** (lo exigen las pruebas)
 - npm **9+** (o yarn / pnpm)
 - Git
 
@@ -151,6 +151,27 @@ location / {
 | `npm run lint` | Análisis de código |
 | `npm run test` | Ejecución de tests |
 | `npm run format` | Formateo automático |
+
+## Pruebas
+
+| Comando | Qué comprueba |
+|--------|------------|
+| `npm test` | Componentes, con Vitest |
+| `npm run test:e2e` | Navegador y accesibilidad, con respuestas simuladas. No necesita backend |
+| `npm run test:e2e:full` | Navegador con el backend real |
+| `npm run lint` | Código. Falla solo con problemas nuevos |
+
+La primera vez, instalar el navegador de las pruebas:
+
+```bash
+npx playwright install --only-shell chromium
+```
+
+`test:e2e:full` usa el backend de `../pacificEcommerce` (otra ruta: variable `BACKEND_DIR`), con sus dependencias instaladas. Crea una base de datos y una carpeta de archivos temporales: no toca los datos de desarrollo.
+
+Los problemas de ESLint que ya existían están en `eslint-suppressions.json`. Al corregir alguno, actualizar el archivo con `npx eslint . --prune-suppressions`.
+
+`.github/workflows/tests.yml` ejecuta el lint, el build y las pruebas (excepto `test:e2e:full`) en cada pull request hacia `develop` o `main`.
 
 ## Buenas prácticas
 
