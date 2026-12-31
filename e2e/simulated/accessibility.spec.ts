@@ -8,7 +8,6 @@ import { simulateApi, signIn } from "./api";
  */
 const KNOWN_PROBLEMS = {
   publicHeader: ["button-name"], // PublicNavbar: the button of the mobile menu has no name
-  panelHeader: ["aria-allowed-attr", "color-contrast"], // User menu: trigger without button role, initials on orange
 };
 
 /** Fails with critical and serious WCAG 2.1 AA problems that are not in the list of known ones. */
@@ -53,5 +52,15 @@ test("the page editor is accessible", async ({ page }) => {
     return opacity;
   })).toBe(1);
 
-  await checkAccessibility(page, { known: KNOWN_PROBLEMS.panelHeader });
+  await checkAccessibility(page);
+});
+
+test("the user menu opens with the keyboard", async ({ page }) => {
+  await signIn(page, ["pages:read", "pages:write"]);
+  await simulateApi(page);
+  await page.goto("/app/content/pages/1");
+
+  await page.getByRole("button", { name: /^User menu/ }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("menuitem", { name: "Profile" })).toBeVisible();
 });

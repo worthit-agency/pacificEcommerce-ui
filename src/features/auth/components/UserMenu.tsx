@@ -39,15 +39,19 @@ export function UserMenu() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <div className="flex items-center gap-3 pl-1 cursor-pointer hover:bg-white/20 py-1 px-2 rounded-lg transition-colors">
-          <div className="w-8 h-8 bg-orange-400 rounded-full flex items-center justify-center text-sm font-bold shadow-sm border-2 border-white/20 text-white">
+        <button
+          type="button"
+          className="flex items-center gap-3 pl-1 text-left cursor-pointer hover:bg-white/20 py-1 px-2 rounded-lg transition-colors"
+        >
+          <span className="sr-only">User menu</span>
+          <span aria-hidden="true" className="w-8 h-8 bg-orange-700 rounded-full flex items-center justify-center text-sm font-bold shadow-sm border-2 border-white/20 text-white">
             {initials}
-          </div>
-          <div className="hidden lg:block text-sm">
-            <p className="font-medium leading-none ">{user.name}</p>
-            <p className="text-xs  opacity-90">{roleDisplayName}</p>
-          </div>
-        </div>
+          </span>
+          <span className="sr-only lg:not-sr-only text-sm">
+            <span className="block font-medium leading-none">{user.name}</span>
+            <span className="block text-xs opacity-90">{roleDisplayName}</span>
+          </span>
+        </button>
       </DropdownMenuTrigger>
       
       <DropdownMenuContent align="end" className="w-56">
